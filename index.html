@@ -8,7 +8,6 @@
   <meta name="theme-color" content="#4f46e5" />
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -16,10 +15,7 @@
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .pdf-canvas-wrapper { position: relative; display: inline-block; box-shadow: 0 10px 25px rgba(0,0,0,0.15); background: white; }
-    .pdf-text-overlay {
-      position: absolute; cursor: pointer; border: 1px solid transparent;
-      white-space: pre; line-height: 1; user-select: none;
-    }
+    .pdf-text-overlay { position: absolute; cursor: pointer; border: 1px solid transparent; white-space: pre; line-height: 1; user-select: none; }
     .pdf-text-overlay:hover { outline: 1px dashed #4f46e5; }
     .pdf-text-overlay.active { outline: 2px solid #4f46e5; z-index: 20; }
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -30,9 +26,7 @@
 
   <header class="bg-slate-900 text-white h-14 px-4 flex items-center justify-between shrink-0 z-30">
     <div class="flex items-center gap-2.5">
-      <div class="bg-indigo-600 p-1.5 rounded-lg">
-        <i data-lucide="file-text" class="w-5 h-5"></i>
-      </div>
+      <div class="bg-indigo-600 px-2 py-1 rounded-lg text-xs font-bold">PDF</div>
       <div>
         <h1 class="font-bold text-sm sm:text-base leading-tight">DocFlow Pro</h1>
         <p id="roleBadge" class="text-[10px] text-indigo-300 uppercase tracking-wider font-semibold">Login Required</p>
@@ -41,19 +35,18 @@
 
     <div class="flex items-center gap-2">
       <div id="notifBellWrap" class="relative hidden">
-        <button onclick="switchPage('admin')" class="bg-slate-800 hover:bg-slate-700 p-2 rounded-lg text-amber-300 relative" title="Pending Approvals">
-          <i data-lucide="bell" class="w-4 h-4"></i>
-          <span id="notifCount" class="hidden absolute -top-1 -right-1 bg-rose-600 text-white text-[10px] px-1.5 rounded-full font-bold">0</span>
+        <button type="button" onclick="switchPage('admin')" class="bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg text-amber-300 text-xs font-semibold relative">
+          Alerts <span id="notifCount" class="hidden ml-1 bg-rose-600 text-white text-[10px] px-1.5 rounded-full">0</span>
         </button>
       </div>
-      <button id="installAppBtn" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1 font-medium">
-        <i data-lucide="download" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Install App</span>
+      <button type="button" id="installAppBtn" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-2.5 py-1.5 rounded-lg font-medium">
+        Install App
       </button>
-      <button onclick="openSettings()" class="bg-slate-800 hover:bg-slate-700 p-2 rounded-lg text-slate-300" title="Supabase Settings">
-        <i data-lucide="database" class="w-4 h-4"></i>
+      <button type="button" id="settingsBtn" onclick="openSettings()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
+        DB Settings
       </button>
-      <button id="logoutBtn" onclick="logout()" class="hidden bg-rose-600 hover:bg-rose-500 text-xs px-2.5 py-1.5 rounded-lg font-medium flex items-center gap-1">
-        <i data-lucide="log-out" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Logout</span>
+      <button type="button" id="logoutBtn" onclick="logout()" class="hidden bg-rose-600 hover:bg-rose-500 text-xs px-2.5 py-1.5 rounded-lg font-medium">
+        Logout
       </button>
     </div>
   </header>
@@ -61,11 +54,9 @@
   <main id="authScreen" class="flex-1 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-6 sm:p-8 border border-slate-200">
       <div class="text-center mb-6">
-        <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center mx-auto mb-3">
-          <i data-lucide="lock" class="w-7 h-7"></i>
-        </div>
         <h2 id="authTitle" class="text-2xl font-bold text-slate-900">Login</h2>
         <p id="authSubtitle" class="text-xs text-slate-500 mt-1">Email এবং Password দিয়ে আপনার Panel-এ প্রবেশ করুন</p>
+        <p id="dbStatusText" class="text-[11px] mt-2 font-semibold text-amber-600">Supabase: Not Connected (DB Settings চাপুন)</p>
       </div>
 
       <form id="authForm" onsubmit="handleAuth(event)" class="space-y-4">
@@ -84,8 +75,10 @@
         <button type="submit" id="authSubmitBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl font-semibold text-sm transition">Login</button>
       </form>
 
-      <div class="mt-5 text-center">
-        <button type="button" id="toggleRegisterLink" onclick="toggleAuthMode()" class="text-blue-600 hover:text-blue-700 font-bold text-sm underline-offset-4 hover:underline">
+      <div id="authMessage" class="mt-3 text-xs text-center text-rose-600 font-medium min-h-[16px]"></div>
+
+      <div class="mt-4 text-center">
+        <button type="button" id="toggleRegisterLink" onclick="toggleAuthMode()" class="text-blue-600 hover:text-blue-700 font-bold text-sm underline-offset-4 hover:underline cursor-pointer">
           New User or Register
         </button>
       </div>
@@ -94,35 +87,24 @@
 
   <div id="appWorkspace" class="hidden flex-1 flex flex-col overflow-hidden">
     <nav class="bg-white border-b border-slate-200 px-3 flex items-center gap-1 overflow-x-auto shrink-0">
-      <button onclick="switchPage('pdf')" id="navPdf" class="nav-btn px-3 py-3 text-xs sm:text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 flex items-center gap-1.5 whitespace-nowrap">
-        <i data-lucide="file-edit" class="w-4 h-4"></i> PDF Editor
-      </button>
-      <button onclick="switchPage('converter')" id="navConverter" class="nav-btn px-3 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 flex items-center gap-1.5 whitespace-nowrap">
-        <i data-lucide="type" class="w-4 h-4"></i> Text Converter
-      </button>
-      <button onclick="switchPage('admin')" id="navAdmin" class="hidden nav-btn px-3 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 flex items-center gap-1.5 whitespace-nowrap">
-        <i data-lucide="shield" class="w-4 h-4"></i> Admin Panel
-      </button>
+      <button type="button" onclick="switchPage('pdf')" id="navPdf" class="nav-btn px-3 py-3 text-xs sm:text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap">PDF Editor</button>
+      <button type="button" onclick="switchPage('converter')" id="navConverter" class="nav-btn px-3 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 whitespace-nowrap">Text Converter</button>
+      <button type="button" onclick="switchPage('admin')" id="navAdmin" class="hidden nav-btn px-3 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 whitespace-nowrap">Admin Panel</button>
     </nav>
 
     <section id="pagePdf" class="flex-1 flex flex-col lg:flex-row overflow-hidden">
       <aside class="w-full lg:w-80 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col max-h-[45vh] lg:max-h-full overflow-y-auto custom-scroll shrink-0">
         <div id="adminUploadBox" class="hidden p-4 bg-indigo-50 border-b border-indigo-100">
-          <h3 class="text-xs font-bold text-indigo-900 uppercase tracking-wide mb-2 flex items-center gap-1">
-            <i data-lucide="upload-cloud" class="w-4 h-4"></i> Upload PDF (Admin Only)
-          </h3>
+          <h3 class="text-xs font-bold text-indigo-900 uppercase tracking-wide mb-2">Upload PDF (Admin Only)</h3>
           <input type="text" id="pdfTitleInput" placeholder="PDF Title" class="w-full px-3 py-1.5 text-xs bg-white border border-indigo-200 rounded-lg mb-2 outline-none" />
-          <input type="file" id="pdfFileInput" accept="application/pdf" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white" onchange="handlePdfUpload(event)" />
+          <input type="file" id="pdfFileInput" accept="application/pdf" class="w-full text-xs text-slate-600" onchange="handlePdfUpload(event)" />
         </div>
 
         <div class="p-4 border-b border-slate-200">
           <div class="flex items-center justify-between mb-2">
             <h3 class="text-xs font-bold text-slate-700 uppercase">Replace Text Box</h3>
-            <button onclick="toggleFreeTextMode()" id="freeTextBtn" class="text-[10px] px-2 py-1 rounded bg-slate-100 text-slate-700 font-semibold border border-slate-300">
-              Scanned Mode: OFF
-            </button>
+            <button type="button" onclick="toggleFreeTextMode()" id="freeTextBtn" class="text-[10px] px-2 py-1 rounded bg-slate-100 text-slate-700 font-semibold border border-slate-300">Scanned Mode: OFF</button>
           </div>
-          <p class="text-[11px] text-slate-500 mb-2">PDF-এর যেকোনো লেখায় ক্লিক করলে আগের লেখা মুছে বাম পাশের বক্সে এডিট হবে—আগের Font, Size, Style ও Color ঠিক থাকবে।</p>
           <div id="editBoxContainer">
             <p class="text-xs text-slate-400 italic py-3 text-center bg-slate-50 rounded-lg border border-dashed border-slate-200">Click any text on PDF</p>
           </div>
@@ -137,32 +119,22 @@
       <div class="flex-1 flex flex-col bg-slate-200/70 overflow-hidden">
         <div class="bg-white border-b border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-1.5">
-            <button onclick="changePage(-1)" class="p-1.5 bg-slate-100 rounded hover:bg-slate-200"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+            <button type="button" onclick="changePage(-1)" class="px-2 py-1 bg-slate-100 rounded text-xs font-bold">Prev</button>
             <span id="pageIndicator" class="text-xs font-semibold px-2">Page 1 / 1</span>
-            <button onclick="changePage(1)" class="p-1.5 bg-slate-100 rounded hover:bg-slate-200"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            <button type="button" onclick="changePage(1)" class="px-2 py-1 bg-slate-100 rounded text-xs font-bold">Next</button>
           </div>
           <div class="flex items-center gap-1.5">
-            <button onclick="exportPDF()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold flex items-center gap-1">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i> PDF
-            </button>
-            <button onclick="exportPNG()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold flex items-center gap-1">
-              <i data-lucide="image" class="w-3.5 h-3.5"></i> PNG
-            </button>
-            <button onclick="exportSVG()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold flex items-center gap-1">
-              <i data-lucide="code" class="w-3.5 h-3.5"></i> SVG
-            </button>
+            <button type="button" onclick="exportPDF()" class="bg-indigo-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold">PDF</button>
+            <button type="button" onclick="exportPNG()" class="bg-emerald-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold">PNG</button>
+            <button type="button" onclick="exportSVG()" class="bg-slate-800 text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold">SVG</button>
           </div>
         </div>
-
         <div class="flex-1 overflow-auto p-4 flex justify-center items-start custom-scroll">
           <div id="pdfWrapper" class="pdf-canvas-wrapper hidden" onclick="handleCanvasClick(event)">
             <canvas id="pdfCanvas"></canvas>
             <div id="textLayer" class="absolute inset-0"></div>
           </div>
-          <div id="pdfPlaceholder" class="text-center py-20 text-slate-500">
-            <i data-lucide="file-up" class="w-12 h-12 mx-auto mb-3 opacity-40"></i>
-            <p class="text-sm font-medium">বাম পাশের PDF List থেকে একটি PDF সিলেক্ট করুন</p>
-          </div>
+          <div id="pdfPlaceholder" class="text-center py-20 text-slate-500 text-sm">বাম পাশের PDF List থেকে একটি PDF সিলেক্ট করুন</div>
         </div>
       </div>
     </section>
@@ -170,10 +142,7 @@
     <section id="pageConverter" class="hidden flex-1 p-4 overflow-y-auto custom-scroll">
       <div class="max-w-6xl mx-auto">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-lg font-bold text-slate-900">Proper Text Converter</h2>
-            <p class="text-xs text-slate-500">যেকোনো Text পেস্ট করুন — Proper Format-এ রূপান্তর হবে।</p>
-          </div>
+          <h2 class="text-lg font-bold text-slate-900">Proper Text Converter</h2>
           <div class="flex items-center gap-2">
             <select id="caseMode" onchange="convertText()" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-medium">
               <option value="sentence">Sentence Case</option>
@@ -182,9 +151,7 @@
               <option value="lower">lowercase</option>
               <option value="preserve">Clean Spacing Only</option>
             </select>
-            <button onclick="copyConvertedText()" class="bg-indigo-600 text-white text-xs px-3.5 py-1.5 rounded-lg font-semibold flex items-center gap-1.5">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Plain Text
-            </button>
+            <button type="button" onclick="copyConvertedText()" class="bg-indigo-600 text-white text-xs px-3.5 py-1.5 rounded-lg font-semibold">Copy Plain Text</button>
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -196,10 +163,9 @@
 
     <section id="pageAdmin" class="hidden flex-1 p-4 overflow-y-auto custom-scroll space-y-6 max-w-6xl mx-auto w-full">
       <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6">
-        <h2 class="text-lg font-bold text-slate-900 mb-3">Registration Notifications (Approval Required)</h2>
+        <h2 class="text-lg font-bold text-slate-900 mb-3">Registration Notifications</h2>
         <div id="notifList" class="space-y-2 text-xs">No new notifications.</div>
       </div>
-
       <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6">
         <h2 class="text-lg font-bold text-slate-900 mb-3">Users & Access Control</h2>
         <div class="overflow-x-auto">
@@ -228,16 +194,19 @@
         <input type="text" id="sbKey" placeholder="Publishable / Anon Key" class="w-full px-3 py-2 border rounded-lg text-xs" />
       </div>
       <div class="flex justify-end gap-2 mt-5">
-        <button onclick="document.getElementById('settingsModal').classList.add('hidden')" class="px-4 py-2 text-xs font-semibold text-slate-600">Close</button>
-        <button onclick="saveSupabaseConfig()" class="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg">Save</button>
+        <button type="button" onclick="closeSettings()" class="px-4 py-2 text-xs font-semibold text-slate-600">Close</button>
+        <button type="button" onclick="saveSupabaseConfig()" class="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg">Save</button>
       </div>
     </div>
   </div>
 
   <script>
-    lucide.createIcons();
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').then(r => r.update()).catch(() => {});
+    }
 
     let deferredPrompt;
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -252,62 +221,95 @@
     let pdfDoc = null, currentPage = 1, freeTextMode = false;
     let editedItems = {}, activeEditId = null, isRegisterMode = false;
 
-    const savedUrl = localStorage.getItem('sb_url');
-    const savedKey = localStorage.getItem('sb_key');
-    if (savedUrl && savedKey) {
-      supabaseClient = window.supabase.createClient(savedUrl, savedKey);
+    function initSupabase() {
+      const savedUrl = (localStorage.getItem('sb_url') || '').trim();
+      const savedKey = (localStorage.getItem('sb_key') || '').trim();
       document.getElementById('sbUrl').value = savedUrl;
       document.getElementById('sbKey').value = savedKey;
+      const statusEl = document.getElementById('dbStatusText');
+
+      if (savedUrl && savedKey && window.supabase?.createClient) {
+        try {
+          supabaseClient = window.supabase.createClient(savedUrl, savedKey);
+          statusEl.textContent = 'Supabase: Connected';
+          statusEl.className = 'text-[11px] mt-2 font-semibold text-emerald-600';
+        } catch (err) {
+          statusEl.textContent = 'Supabase: Invalid URL/Key';
+          statusEl.className = 'text-[11px] mt-2 font-semibold text-rose-600';
+        }
+      } else {
+        supabaseClient = null;
+        statusEl.textContent = 'Supabase: Not Connected (DB Settings চাপুন)';
+        statusEl.className = 'text-[11px] mt-2 font-semibold text-amber-600';
+      }
     }
+    initSupabase();
 
     function openSettings() { document.getElementById('settingsModal').classList.remove('hidden'); }
+    function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
     function saveSupabaseConfig() {
       const url = document.getElementById('sbUrl').value.trim();
       const key = document.getElementById('sbKey').value.trim();
-      if (!url || !key) return;
-      localStorage.setItem('sb_url', url); localStorage.setItem('sb_key', key);
-      supabaseClient = window.supabase.createClient(url, key);
-      document.getElementById('settingsModal').classList.add('hidden');
-      alert('Supabase connected.');
+      if (!url || !key) return alert('URL এবং Key দুটোই দিন।');
+      localStorage.setItem('sb_url', url);
+      localStorage.setItem('sb_key', key);
+      initSupabase();
+      closeSettings();
+      setAuthMessage('Supabase সেভ হয়েছে। এখন Login বা Register করুন।', 'text-emerald-600');
+    }
+
+    function setAuthMessage(msg, cls = 'text-rose-600') {
+      const el = document.getElementById('authMessage');
+      el.className = `mt-3 text-xs text-center font-medium min-h-[16px] ${cls}`;
+      el.textContent = msg;
     }
 
     function toggleAuthMode() {
       isRegisterMode = !isRegisterMode;
-      document.getElementById('authTitle').innerText = isRegisterMode ? 'Register' : 'Login';
-      document.getElementById('authSubmitBtn').innerText = isRegisterMode ? 'Register' : 'Login';
+      document.getElementById('authTitle').textContent = isRegisterMode ? 'Register' : 'Login';
+      document.getElementById('authSubmitBtn').textContent = isRegisterMode ? 'Register' : 'Login';
       document.getElementById('nameField').classList.toggle('hidden', !isRegisterMode);
-      document.getElementById('toggleRegisterLink').innerText = isRegisterMode ? 'Already have an account? Login' : 'New User or Register';
+      document.getElementById('toggleRegisterLink').textContent = isRegisterMode ? 'Already have an account? Login' : 'New User or Register';
+      setAuthMessage('');
     }
 
     async function handleAuth(e) {
       e.preventDefault();
-      if (!supabaseClient) return alert('আগে উপরের Database আইকনে ক্লিক করে Supabase URL ও Key সেভ করুন।');
+      initSupabase();
+      if (!supabaseClient) {
+        openSettings();
+        return setAuthMessage('আগে DB Settings-এ Supabase URL ও Key সেভ করুন।');
+      }
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPassword').value;
       const fullName = document.getElementById('authName').value.trim();
+      setAuthMessage('Processing...', 'text-slate-600');
 
-      if (isRegisterMode) {
-        const { error } = await supabaseClient.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
-        if (error) return alert(error.message);
-        alert('Registration সম্পন্ন হয়েছে। Admin Approval দিলে আপনি Login করতে পারবেন।');
-        toggleAuthMode();
-        return;
+      try {
+        if (isRegisterMode) {
+          const { error } = await supabaseClient.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
+          if (error) return setAuthMessage(error.message);
+          toggleAuthMode();
+          return setAuthMessage('Registration সম্পন্ন হয়েছে। Admin Approval দিলে Login করতে পারবেন।', 'text-emerald-600');
+        }
+
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) return setAuthMessage(error.message + ' (Email confirm অন থাকলে Mail চেক করুন বা Supabase-এ Confirm করুন)');
+        currentUser = data.user;
+
+        const { data: profile, error: pErr } = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).single();
+        if (pErr || !profile) return setAuthMessage('profiles টেবিলে আপনার রেকর্ড পাওয়া যায়নি। SQL trigger চেক করুন।');
+
+        if (profile.role !== 'admin' && !profile.is_approved) {
+          await supabaseClient.auth.signOut();
+          return setAuthMessage('আপনার অ্যাকাউন্ট এখনো Admin Approve করেনি।');
+        }
+
+        currentProfile = profile;
+        enterApp();
+      } catch (err) {
+        setAuthMessage(err.message || 'Authentication error');
       }
-
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) return alert(error.message);
-      currentUser = data.user;
-
-      const { data: profile, error: pErr } = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).single();
-      if (pErr || !profile) return alert('Profile পাওয়া যায়নি।');
-
-      if (profile.role !== 'admin' && !profile.is_approved) {
-        await supabaseClient.auth.signOut();
-        return alert('আপনার অ্যাকাউন্ট এখনো Admin Approve করেনি। Approval পেলে প্রবেশ করতে পারবেন।');
-      }
-
-      currentProfile = profile;
-      enterApp();
     }
 
     async function enterApp() {
@@ -316,26 +318,20 @@
       document.getElementById('logoutBtn').classList.remove('hidden');
 
       const isAdmin = currentProfile.role === 'admin';
-      document.getElementById('roleBadge').innerText = isAdmin ? 'ADMIN PANEL' : 'USER PANEL';
+      document.getElementById('roleBadge').textContent = isAdmin ? 'ADMIN PANEL' : 'USER PANEL';
       document.getElementById('adminUploadBox').classList.toggle('hidden', !isAdmin);
       document.getElementById('navAdmin').classList.toggle('hidden', !isAdmin);
       document.getElementById('notifBellWrap').classList.toggle('hidden', !isAdmin);
-
-      document.getElementById('navPdf').classList.toggle('hidden', !isAdmin && !currentProfile.can_edit_pdf);
-      document.getElementById('navConverter').classList.toggle('hidden', !isAdmin && !currentProfile.can_use_converter);
 
       await loadPdfList();
       if (isAdmin) {
         await loadAdminNotifications();
         await loadAdminUsers();
-      } else if (!currentProfile.can_edit_pdf && currentProfile.can_use_converter) {
-        switchPage('converter');
       }
-      lucide.createIcons();
     }
 
     async function logout() {
-      if (supabaseClient) await supabaseClient.auth.signOut();
+      if (supabaseClient) await supabaseClient.auth.signOut().catch(() => {});
       location.reload();
     }
 
@@ -353,16 +349,13 @@
     async function loadPdfList() {
       const { data } = await supabaseClient.from('pdf_documents').select('*').order('created_at', { ascending: false });
       const list = document.getElementById('pdfLibraryList');
-      list.innerHTML = '';
       if (!data || !data.length) return (list.innerHTML = '<p class="text-slate-400">কোনো PDF আপলোড করা হয়নি।</p>');
+      list.innerHTML = '';
       data.forEach(doc => {
         const btn = document.createElement('button');
-        btn.className = 'w-full text-left p-2.5 rounded-lg border border-slate-200 hover:bg-indigo-50 font-medium flex justify-between items-center';
+        btn.className = 'w-full text-left p-2.5 rounded-lg border border-slate-200 hover:bg-indigo-50 font-medium flex justify-between';
         btn.innerHTML = `<span class="truncate">${doc.title}</span><span class="text-[10px] text-indigo-600">Edit</span>`;
-        btn.onclick = async () => {
-          const res = await fetch(doc.file_url);
-          openPdfFromData(await res.arrayBuffer());
-        };
+        btn.onclick = async () => { const res = await fetch(doc.file_url); openPdfFromData(await res.arrayBuffer()); };
         list.appendChild(btn);
       });
     }
@@ -391,11 +384,8 @@
 
     function sampleBgColor(ctx, x, y) {
       try {
-        const sx = Math.max(0, Math.floor(x + 1));
-        const sy = Math.max(0, Math.floor(y + 1));
-        const px = ctx.getImageData(sx, sy, 1, 1).data;
-        if (px[3] === 0) return '#ffffff';
-        return `rgb(${px[0]}, ${px[1]}, ${px[2]})`;
+        const px = ctx.getImageData(Math.max(0, Math.floor(x + 1)), Math.max(0, Math.floor(y + 1)), 1, 1).data;
+        return px[3] === 0 ? '#ffffff' : `rgb(${px[0]}, ${px[1]}, ${px[2]})`;
       } catch { return '#ffffff'; }
     }
 
@@ -406,44 +396,30 @@
       const ctx = canvas.getContext('2d');
       canvas.width = viewport.width; canvas.height = viewport.height;
       await page.render({ canvasContext: ctx, viewport }).promise;
-      document.getElementById('pageIndicator').innerText = `Page ${num} / ${pdfDoc.numPages}`;
-
+      document.getElementById('pageIndicator').textContent = `Page ${num} / ${pdfDoc.numPages}`;
       const textLayer = document.getElementById('textLayer');
       textLayer.innerHTML = '';
       const textContent = await page.getTextContent();
-
       textContent.items.forEach((item, idx) => {
         if (!item.str.trim()) return;
         const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
         const fontSize = Math.max(8, Math.hypot(tx[0], tx[1]));
-        const x = tx[4];
-        const y = tx[5] - fontSize;
-        const w = Math.max(24, (item.width || 40) * viewport.scale);
-        const h = fontSize * 1.25;
-        const id = `native_${num}_${idx}`;
-
+        const x = tx[4], y = tx[5] - fontSize;
+        const w = Math.max(24, (item.width || 40) * viewport.scale), h = fontSize * 1.25;
         const fontName = (item.fontName || '').toLowerCase();
-        const fontWeight = fontName.includes('bold') ? '700' : '400';
-        const fontStyle = fontName.includes('italic') || fontName.includes('oblique') ? 'italic' : 'normal';
-        const fontFamily = fontName.includes('times') || fontName.includes('serif') ? 'Georgia, serif' : 'Arial, Helvetica, sans-serif';
-        const bgColor = sampleBgColor(ctx, x, y);
-
         const el = document.createElement('div');
-        el.id = id;
+        el.id = `native_${num}_${idx}`;
         el.className = 'pdf-text-overlay';
-        el.style.left = x + 'px'; el.style.top = y + 'px';
-        el.style.width = w + 'px'; el.style.height = h + 'px';
-        el.style.fontSize = fontSize + 'px';
-        el.style.fontFamily = fontFamily;
-        el.style.fontWeight = fontWeight;
-        el.style.fontStyle = fontStyle;
-        el.style.color = 'transparent';
-
+        el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px';
+        el.style.fontSize = fontSize + 'px'; el.style.color = 'transparent';
         el.onclick = (ev) => {
           ev.stopPropagation();
           selectTextForEdit({
-            id, text: item.str, x, y, w, h, fontSize,
-            fontFamily, fontWeight, fontStyle, color: '#000000', bgColor
+            id: el.id, text: item.str, x, y, w, h, fontSize,
+            fontFamily: fontName.includes('times') ? 'Georgia, serif' : 'Arial, sans-serif',
+            fontWeight: fontName.includes('bold') ? '700' : '400',
+            fontStyle: fontName.includes('italic') ? 'italic' : 'normal',
+            color: '#000000', bgColor: sampleBgColor(ctx, x, y)
           });
         };
         textLayer.appendChild(el);
@@ -452,21 +428,15 @@
 
     function toggleFreeTextMode() {
       freeTextMode = !freeTextMode;
-      const btn = document.getElementById('freeTextBtn');
-      btn.innerText = `Scanned Mode: ${freeTextMode ? 'ON' : 'OFF'}`;
-      btn.className = freeTextMode
-        ? 'text-[10px] px-2 py-1 rounded bg-indigo-600 text-white font-semibold'
-        : 'text-[10px] px-2 py-1 rounded bg-slate-100 text-slate-700 font-semibold border border-slate-300';
+      document.getElementById('freeTextBtn').textContent = `Scanned Mode: ${freeTextMode ? 'ON' : 'OFF'}`;
     }
 
     function handleCanvasClick(e) {
       if (!freeTextMode || !pdfDoc) return;
       const rect = document.getElementById('pdfCanvas').getBoundingClientRect();
-      const x = e.clientX - rect.left, y = e.clientY - rect.top;
-      const id = 'custom_' + Date.now();
       selectTextForEdit({
-        id, text: '', x, y, w: 120, h: 24, fontSize: 16,
-        fontFamily: 'Arial, Helvetica, sans-serif', fontWeight: '400', fontStyle: 'normal',
+        id: 'custom_' + Date.now(), text: '', x: e.clientX - rect.left, y: e.clientY - rect.top,
+        w: 120, h: 24, fontSize: 16, fontFamily: 'Arial, sans-serif', fontWeight: '400', fontStyle: 'normal',
         color: '#000000', bgColor: '#ffffff'
       });
     }
@@ -476,44 +446,29 @@
       if (!editedItems[currentPage]) editedItems[currentPage] = {};
       if (!editedItems[currentPage][info.id]) editedItems[currentPage][info.id] = { ...info };
       const item = editedItems[currentPage][info.id];
-
       document.getElementById('editBoxContainer').innerHTML = `
         <div class="bg-indigo-50/70 p-3 rounded-xl border border-indigo-200 space-y-2">
-          <label class="block text-[10px] font-bold text-indigo-800 uppercase">Replace Text (Format Locked)</label>
           <textarea id="activeTextInput" rows="2" oninput="applyActiveEdit()" class="w-full p-2 text-xs bg-white border border-indigo-300 rounded-lg outline-none">${item.text}</textarea>
-          <div class="text-[10px] text-slate-600 flex justify-between">
-            <span>Size: ${Math.round(item.fontSize)}px</span>
-            <span>Style: ${item.fontWeight === '700' ? 'Bold' : 'Normal'} ${item.fontStyle}</span>
-          </div>
-          <button onclick="applyActiveEdit()" class="w-full bg-indigo-600 text-white py-1.5 rounded-lg text-xs font-semibold">Apply</button>
-        </div>
-      `;
+          <button type="button" onclick="applyActiveEdit()" class="w-full bg-indigo-600 text-white py-1.5 rounded-lg text-xs font-semibold">Apply</button>
+        </div>`;
       applyActiveEdit();
     }
 
     function applyActiveEdit() {
-      if (!activeEditId || !editedItems[currentPage]?.[activeEditId]) return;
-      const item = editedItems[currentPage][activeEditId];
+      const item = editedItems[currentPage]?.[activeEditId];
+      if (!item) return;
       item.text = document.getElementById('activeTextInput').value;
-
       let el = document.getElementById(activeEditId);
       if (!el) {
-        el = document.createElement('div');
-        el.id = activeEditId;
-        el.className = 'pdf-text-overlay active';
+        el = document.createElement('div'); el.id = activeEditId; el.className = 'pdf-text-overlay active';
         el.style.left = item.x + 'px'; el.style.top = item.y + 'px';
         el.onclick = (ev) => { ev.stopPropagation(); selectTextForEdit(item); };
         document.getElementById('textLayer').appendChild(el);
       }
-      el.innerText = item.text;
-      el.style.minWidth = item.w + 'px';
-      el.style.height = item.h + 'px';
-      el.style.fontSize = item.fontSize + 'px';
-      el.style.fontFamily = item.fontFamily;
-      el.style.fontWeight = item.fontWeight;
-      el.style.fontStyle = item.fontStyle;
-      el.style.color = item.color;
-      el.style.background = item.bgColor;
+      el.textContent = item.text; el.style.minWidth = item.w + 'px'; el.style.height = item.h + 'px';
+      el.style.fontSize = item.fontSize + 'px'; el.style.fontFamily = item.fontFamily;
+      el.style.fontWeight = item.fontWeight; el.style.fontStyle = item.fontStyle;
+      el.style.color = item.color; el.style.background = item.bgColor;
     }
 
     function changePage(delta) {
@@ -528,42 +483,20 @@
       out.width = base.width; out.height = base.height;
       const ctx = out.getContext('2d');
       ctx.drawImage(base, 0, 0);
-
       Object.values(editedItems[currentPage] || {}).forEach(item => {
         ctx.font = `${item.fontStyle} ${item.fontWeight} ${item.fontSize}px ${item.fontFamily}`;
-        const measured = Math.max(item.w, ctx.measureText(item.text).width + 8);
+        const w = Math.max(item.w, ctx.measureText(item.text).width + 8);
         ctx.fillStyle = item.bgColor || '#ffffff';
-        ctx.fillRect(item.x - 1, item.y - 1, measured + 2, item.h + 2);
+        ctx.fillRect(item.x - 1, item.y - 1, w + 2, item.h + 2);
         ctx.fillStyle = item.color || '#000000';
         ctx.fillText(item.text, item.x, item.y + item.fontSize);
       });
       return out;
     }
 
-    function exportPNG() {
-      if (!pdfDoc) return;
-      const a = document.createElement('a');
-      a.download = `edited-page-${currentPage}.png`;
-      a.href = getMergedCanvas().toDataURL('image/png');
-      a.click();
-    }
-    function exportPDF() {
-      if (!pdfDoc) return;
-      const c = getMergedCanvas();
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({ orientation: c.width > c.height ? 'l' : 'p', unit: 'px', format: [c.width, c.height] });
-      pdf.addImage(c.toDataURL('image/png'), 'PNG', 0, 0, c.width, c.height);
-      pdf.save('edited-document.pdf');
-    }
-    function exportSVG() {
-      if (!pdfDoc) return;
-      const c = getMergedCanvas();
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${c.width}" height="${c.height}"><image href="${c.toDataURL('image/png')}" width="${c.width}" height="${c.height}"/></svg>`;
-      const a = document.createElement('a');
-      a.download = `edited-page-${currentPage}.svg`;
-      a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-      a.click();
-    }
+    function exportPNG() { if (!pdfDoc) return; const a = document.createElement('a'); a.download = `edited-page-${currentPage}.png`; a.href = getMergedCanvas().toDataURL('image/png'); a.click(); }
+    function exportPDF() { if (!pdfDoc) return; const c = getMergedCanvas(); const pdf = new window.jspdf.jsPDF({ orientation: c.width > c.height ? 'l' : 'p', unit: 'px', format: [c.width, c.height] }); pdf.addImage(c.toDataURL('image/png'), 'PNG', 0, 0, c.width, c.height); pdf.save('edited-document.pdf'); }
+    function exportSVG() { if (!pdfDoc) return; const c = getMergedCanvas(); const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${c.width}" height="${c.height}"><image href="${c.toDataURL('image/png')}" width="${c.width}" height="${c.height}"/></svg>`; const a = document.createElement('a'); a.download = `edited-page-${currentPage}.svg`; a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); a.click(); }
 
     function convertText() {
       let text = document.getElementById('inputText').value.replace(/<[^>]*>/g, '').replace(/
@@ -579,57 +512,34 @@
       else if (mode === 'lower') text = text.toLowerCase();
       document.getElementById('outputText').value = text;
     }
-    function copyConvertedText() {
-      const v = document.getElementById('outputText').value;
-      if (v) { navigator.clipboard.writeText(v); alert('Copied as plain text.'); }
-    }
+    function copyConvertedText() { const v = document.getElementById('outputText').value; if (v) { navigator.clipboard.writeText(v); alert('Copied as plain text.'); } }
 
     async function loadAdminNotifications() {
       const { data } = await supabaseClient.from('admin_notifications').select('*').order('created_at', { ascending: false });
       const unread = (data || []).filter(n => !n.is_read).length;
       const badge = document.getElementById('notifCount');
-      badge.innerText = unread;
-      badge.classList.toggle('hidden', unread === 0);
-
-      const wrap = document.getElementById('notifList');
-      if (!data || !data.length) return (wrap.innerHTML = 'No notifications.');
-      wrap.innerHTML = data.map(n => `
-        <div class="p-3 rounded-lg border flex items-center justify-between ${n.is_read ? 'bg-slate-50 border-slate-200' : 'bg-amber-50 border-amber-200'}">
+      badge.textContent = unread; badge.classList.toggle('hidden', unread === 0);
+      document.getElementById('notifList').innerHTML = (data || []).map(n => `
+        <div class="p-3 rounded-lg border flex items-center justify-between ${n.is_read ? 'bg-slate-50' : 'bg-amber-50 border-amber-200'}">
           <div><b>${n.full_name || n.email}</b> (${n.email}) — ${n.message}</div>
-          ${!n.is_read ? `<button onclick="markNotifRead('${n.id}')" class="px-2.5 py-1 bg-slate-900 text-white rounded text-[11px]">Mark Read</button>` : ''}
-        </div>
-      `).join('');
+          ${!n.is_read ? `<button type="button" onclick="markNotifRead('${n.id}')" class="px-2.5 py-1 bg-slate-900 text-white rounded text-[11px]">Mark Read</button>` : ''}
+        </div>`).join('') || 'No notifications.';
     }
-
-    async function markNotifRead(id) {
-      await supabaseClient.from('admin_notifications').update({ is_read: true }).eq('id', id);
-      loadAdminNotifications();
-    }
+    async function markNotifRead(id) { await supabaseClient.from('admin_notifications').update({ is_read: true }).eq('id', id); loadAdminNotifications(); }
 
     async function loadAdminUsers() {
       const { data } = await supabaseClient.from('profiles').select('*').order('created_at', { ascending: false });
-      const tbody = document.getElementById('adminUsersTable');
-      tbody.innerHTML = (data || []).map(u => `
+      document.getElementById('adminUsersTable').innerHTML = (data || []).map(u => `
         <tr>
           <td class="p-3 font-medium">${u.full_name || 'User'}<br><span class="text-slate-400">${u.email}</span></td>
           <td class="p-3 uppercase font-semibold">${u.role}</td>
-          <td class="p-3">
-            ${u.role === 'admin' ? '<span class="text-emerald-700 font-semibold">Approved</span>' :
-              `<button onclick="toggleApproval('${u.id}', ${!u.is_approved})" class="px-2.5 py-1 rounded text-[11px] font-semibold ${u.is_approved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${u.is_approved ? 'Approved' : 'Approve Now'}</button>`}
-          </td>
+          <td class="p-3">${u.role === 'admin' ? 'Approved' : `<button type="button" onclick="toggleApproval('${u.id}', ${!u.is_approved})" class="px-2.5 py-1 rounded text-[11px] font-semibold ${u.is_approved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${u.is_approved ? 'Approved' : 'Approve Now'}</button>`}</td>
           <td class="p-3"><input type="checkbox" ${u.can_edit_pdf ? 'checked' : ''} onchange="updatePerm('${u.id}','can_edit_pdf',this.checked)" /></td>
           <td class="p-3"><input type="checkbox" ${u.can_use_converter ? 'checked' : ''} onchange="updatePerm('${u.id}','can_use_converter',this.checked)" /></td>
-        </tr>
-      `).join('');
+        </tr>`).join('');
     }
-
-    async function toggleApproval(id, val) {
-      await supabaseClient.from('profiles').update({ is_approved: val }).eq('id', id);
-      loadAdminUsers();
-    }
-    async function updatePerm(id, field, val) {
-      await supabaseClient.from('profiles').update({ [field]: val }).eq('id', id);
-    }
+    async function toggleApproval(id, val) { await supabaseClient.from('profiles').update({ is_approved: val }).eq('id', id); loadAdminUsers(); }
+    async function updatePerm(id, field, val) { await supabaseClient.from('profiles').update({ [field]: val }).eq('id', id); }
   </script>
 </body>
 </html>
