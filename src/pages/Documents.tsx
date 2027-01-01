@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { supabase } from '../services/supabase'
+import { useAuth } from '../contexts/Auth'
+const Editor = lazy(() => import('./Editor'))
 
 export type Doc = { id: string; display_name: string; original_filename: string; storage_path: string; file_size: number; created_at: string }
 export const size = (b: number) => b < 1048576 ? `${Math.ceil(b / 1024)} KB` : `${(b / 1048576).toFixed(1)} MB`
@@ -14,6 +16,13 @@ export async function preview(doc: Doc) {
 export default function Documents() {
   const [docs, setDocs] = useState<Doc[] | null>(null)
   const [error, setError] = useState('')
+  const me = useAuth().profile!
+  const [editable, setEditable] = useState<string[]>([])
+  const [editing, setEditing] = useState<Doc>()
+  useEffect(() => {
+    supabase.from('document_permissions').select('document_id').match({ user_id: me.id, can_edit: true })
+      .then(({ data }) => setEditable(data?.map(p => p.document_id) ?? []))
+  }, [me.id])
   useEffect(() => {
     supabase.from('documents').select('*').order('created_at', { ascending: false })
       .then(({ data, error }) => { setDocs(data ?? []); setError(error?.message ?? '') })
@@ -26,7 +35,9 @@ export default function Documents() {
     {docs.map(d => <article key={d.id} className="card">
       <div className="min-w-0 break-words"><strong>{d.display_name}</strong>
         <p className="text-sm text-slate-500">{size(d.file_size)}, uploaded {new Date(d.created_at).toLocaleDateString()}</p></div>
-      <button className="btn" onClick={() => preview(d)}>Preview</button>
+      <span className="flex gap-3"><button className="link" onClick={() => preview(d)}>Preview</button>
+        {(me.role === 'admin' || editable.includes(d.id)) && <button className="btn" onClick={() => setEditing(d)}>Edit</button>}</span>
     </article>)}
+    {editing && <Suspense fallback={<p>Opening editor…</p>}><Editor doc={editing} close={() => setEditing(undefined)} /></Suspense>}
   </section>
 }
