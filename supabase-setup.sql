@@ -1,7 +1,16 @@
--- Verify existing admin user (if needed)
 update auth.users set email_confirmed_at = now() where email = 'zaberhr@gmail.com';
 
--- 1. Profiles table
+CREATE OR REPLACE FUNCTION public.is_admin_user()
+RETURNS BOOLEAN
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin'
+  );
+$$;
+
 CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID REFERENCES auth.users ON DELETE CASCADE PRIMARY KEY,
   email TEXT UNIQUE NOT NULL,
@@ -16,7 +25,6 @@ CREATE TABLE IF NOT EXISTS public.profiles (
 ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS is_approved BOOLEAN DEFAULT false;
 
--- 2. PDF documents table
 CREATE TABLE IF NOT EXISTS public.pdf_documents (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   title TEXT NOT NULL,
@@ -25,7 +33,6 @@ CREATE TABLE IF NOT EXISTS public.pdf_documents (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- 3. Admin notifications table
 CREATE TABLE IF NOT EXISTS public.admin_notifications (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -36,7 +43,6 @@ CREATE TABLE IF NOT EXISTS public.admin_notifications (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- 4. Auto profile + notification trigger on signup
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -60,20 +66,22 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE PROCEDURE public.handle_new_user();
 
--- 5. RLS policies
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.pdf_documents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admin_notifications ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Public profiles are viewable by authenticated users" ON public.profiles;
-CREATE POLICY "Public profiles are viewable by authenticated users"
-ON public.profiles FOR SELECT USING (auth.role() = 'authenticated');
-
+DROP POLICY IF EXISTS "Users can view own profile" ON public.profiles;
+DROP POLICY IF EXISTS "Admins can view all profiles" ON public.profiles;
 DROP POLICY IF EXISTS "Admins can update any profile" ON public.profiles;
+
+CREATE POLICY "Users can view own profile"
+ON public.profiles FOR SELECT
+USING (auth.uid() = id OR public.is_admin_user());
+
 CREATE POLICY "Admins can update any profile"
-ON public.profiles FOR UPDATE USING (
-  EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
-);
+ON public.profiles FOR UPDATE
+USING (public.is_admin_user());
 
 DROP POLICY IF EXISTS "Authenticated users can view PDFs" ON public.pdf_documents;
 CREATE POLICY "Authenticated users can view PDFs"
@@ -81,27 +89,20 @@ ON public.pdf_documents FOR SELECT USING (auth.role() = 'authenticated');
 
 DROP POLICY IF EXISTS "Only Admins can upload PDFs" ON public.pdf_documents;
 CREATE POLICY "Only Admins can upload PDFs"
-ON public.pdf_documents FOR INSERT WITH CHECK (
-  EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
-);
+ON public.pdf_documents FOR INSERT WITH CHECK (public.is_admin_user());
 
 DROP POLICY IF EXISTS "Only Admins can delete PDFs" ON public.pdf_documents;
 CREATE POLICY "Only Admins can delete PDFs"
-ON public.pdf_documents FOR DELETE USING (
-  EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
-);
+ON public.pdf_documents FOR DELETE USING (public.is_admin_user());
 
 DROP POLICY IF EXISTS "Admins can view notifications" ON public.admin_notifications;
 CREATE POLICY "Admins can view notifications"
-ON public.admin_notifications FOR SELECT
-USING (EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin'));
+ON public.admin_notifications FOR SELECT USING (public.is_admin_user());
 
 DROP POLICY IF EXISTS "Admins can update notifications" ON public.admin_notifications;
 CREATE POLICY "Admins can update notifications"
-ON public.admin_notifications FOR UPDATE
-USING (EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin'));
+ON public.admin_notifications FOR UPDATE USING (public.is_admin_user());
 
--- 6. Storage bucket
 INSERT INTO storage.buckets (id, name, public) VALUES ('pdfs', 'pdfs', true)
 ON CONFLICT (id) DO NOTHING;
 
@@ -111,6 +112,4 @@ FOR SELECT USING (bucket_id = 'pdfs');
 
 DROP POLICY IF EXISTS "Only Admins can upload PDF files" ON storage.objects;
 CREATE POLICY "Only Admins can upload PDF files" ON storage.objects
-FOR INSERT WITH CHECK (
-  bucket_id = 'pdfs' AND EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
-);
+FOR INSERT WITH CHECK (bucket_id = 'pdfs' AND public.is_admin_user());
