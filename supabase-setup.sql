@@ -1,3 +1,6 @@
+-- Verify existing admin user (if needed)
+update auth.users set email_confirmed_at = now() where email = 'zaberhr@gmail.com';
+
 -- 1. Profiles table
 CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID REFERENCES auth.users ON DELETE CASCADE PRIMARY KEY,

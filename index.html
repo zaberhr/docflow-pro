@@ -217,9 +217,20 @@
         document.getElementById('installAppBtn').classList.remove('hidden');
       });
 
-      var supabaseClient = null, currentUser = null, currentProfile = null;
+      var supabaseClient = null, activeUrl = '', activeKey = '', currentUser = null, currentProfile = null;
       var pdfDoc = null, currentPage = 1, freeTextMode = false;
       var editedItems = {}, activeEditId = null, isRegisterMode = false;
+
+      function normalizeSupabaseUrl(raw) {
+        var u = (raw || '').trim();
+        if (!u) return '';
+        if (u.indexOf('http://') !== 0 && u.indexOf('https://') !== 0) {
+          u = 'https://' + u;
+        }
+        var m = u.match(/^https:\/\/([a-z0-9-]+)\.supabase\.co/i);
+        if (m) return 'https://' + m[1] + '.supabase.co';
+        return u.replace(/\/+$/, '');
+      }
 
       function setAuthMessage(msg, cls) {
         var el = document.getElementById('authMessage');
@@ -227,48 +238,53 @@
         el.textContent = msg || '';
       }
 
-      function initSupabase() {
-        var savedUrl = (localStorage.getItem('sb_url') || '').trim();
+      function initSupabase(force) {
+        var savedUrl = normalizeSupabaseUrl(localStorage.getItem('sb_url') || '');
         var savedKey = (localStorage.getItem('sb_key') || '').trim();
         document.getElementById('sbUrl').value = savedUrl;
         document.getElementById('sbKey').value = savedKey;
         var statusEl = document.getElementById('dbStatusText');
 
-        if (savedUrl && savedKey && window.supabase && typeof window.supabase.createClient === 'function') {
-          try {
-            supabaseClient = window.supabase.createClient(savedUrl, savedKey);
-            statusEl.textContent = 'Supabase: Connected';
-            statusEl.className = 'text-[11px] mt-2 font-semibold text-emerald-600';
-          } catch (err) {
-            supabaseClient = null;
-            statusEl.textContent = 'Supabase: Invalid URL/Key';
-            statusEl.className = 'text-[11px] mt-2 font-semibold text-rose-600';
-          }
-        } else {
+        if (!savedUrl || !savedKey || !window.supabase || typeof window.supabase.createClient !== 'function') {
           supabaseClient = null;
+          activeUrl = '';
+          activeKey = '';
           statusEl.textContent = 'Supabase: Not Connected (DB Settings চাপুন)';
           statusEl.className = 'text-[11px] mt-2 font-semibold text-amber-600';
-        }
-      }
-
-      function openSettings() {
-        document.getElementById('settingsModal').classList.remove('hidden');
-      }
-
-      function closeSettings() {
-        document.getElementById('settingsModal').classList.add('hidden');
-      }
-
-      function saveSupabaseConfig() {
-        var url = document.getElementById('sbUrl').value.trim();
-        var key = document.getElementById('sbKey').value.trim();
-        if (!url || !key) {
-          alert('URL এবং Key দুটোই দিন।');
           return;
         }
+
+        if (!force && supabaseClient && savedUrl === activeUrl && savedKey === activeKey) {
+          return;
+        }
+
+        try {
+          supabaseClient = window.supabase.createClient(savedUrl, savedKey, {
+            auth: { persistSession: true, autoRefreshToken: true, storageKey: 'docflow-pro-auth' }
+          });
+          activeUrl = savedUrl;
+          activeKey = savedKey;
+          statusEl.textContent = 'Supabase: Connected';
+          statusEl.className = 'text-[11px] mt-2 font-semibold text-emerald-600';
+        } catch (err) {
+          supabaseClient = null;
+          activeUrl = '';
+          activeKey = '';
+          statusEl.textContent = 'Supabase: Invalid URL/Key';
+          statusEl.className = 'text-[11px] mt-2 font-semibold text-rose-600';
+        }
+      }
+
+      function openSettings() { document.getElementById('settingsModal').classList.remove('hidden'); }
+      function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
+
+      function saveSupabaseConfig() {
+        var url = normalizeSupabaseUrl(document.getElementById('sbUrl').value);
+        var key = document.getElementById('sbKey').value.trim();
+        if (!url || !key) { alert('URL এবং Key দুটোই দিন।'); return; }
         localStorage.setItem('sb_url', url);
         localStorage.setItem('sb_key', key);
-        initSupabase();
+        initSupabase(true);
         closeSettings();
         setAuthMessage('Supabase সেভ হয়েছে। এখন Login বা Register করুন।', 'text-emerald-600');
       }
@@ -284,7 +300,7 @@
 
       async function handleAuth(e) {
         e.preventDefault();
-        initSupabase();
+        initSupabase(false);
         if (!supabaseClient) {
           openSettings();
           setAuthMessage('আগে DB Settings-এ Supabase URL ও Key সেভ করুন।');
@@ -305,10 +321,7 @@
           }
 
           var res = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
-          if (res.error) {
-            setAuthMessage(res.error.message);
-            return;
-          }
+          if (res.error) { setAuthMessage(res.error.message); return; }
           currentUser = res.data.user;
 
           var prof = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).single();
@@ -392,10 +405,7 @@
       }
 
       async function handlePdfUpload(e) {
-        if (!currentProfile || currentProfile.role !== 'admin') {
-          alert('শুধু Admin PDF Upload করতে পারবে।');
-          return;
-        }
+        if (!currentProfile || currentProfile.role !== 'admin') { alert('শুধু Admin PDF Upload করতে পারবে।'); return; }
         var file = e.target.files[0];
         if (!file) return;
         var title = document.getElementById('pdfTitleInput').value.trim() || file.name;
@@ -543,9 +553,8 @@
           if (ch === '>') { inTag = false; continue; }
           if (!inTag) out += ch;
         }
-        out = out.split('\r\n').join('\n').trim();
+        out = out.split(String.fromCharCode(13, 10)).join(String.fromCharCode(10)).trim();
         while (out.indexOf('  ') >= 0) out = out.split('  ').join(' ');
-        while (out.indexOf('\n\n\n') >= 0) out = out.split('\n\n\n').join('\n\n');
         return out;
       }
 
@@ -669,7 +678,7 @@
       document.getElementById('inputText').addEventListener('input', convertText);
       document.getElementById('copyTextBtn').addEventListener('click', copyConvertedText);
 
-      initSupabase();
+      initSupabase(true);
     })();
   </script>
 </body>
