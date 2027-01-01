@@ -437,11 +437,42 @@
         renderPage(currentPage);
       }
 
-      function sampleBgColor(ctx, x, y) {
-        try {
-          var px = ctx.getImageData(Math.max(0, Math.floor(x + 1)), Math.max(0, Math.floor(y + 1)), 1, 1).data;
-          return px[3] === 0 ? '#ffffff' : 'rgb(' + px[0] + ', ' + px[1] + ', ' + px[2] + ')';
-        } catch (e) { return '#ffffff'; }
+      function sampleBgColor(ctx, x, y, w, h) {
+        var candidates = [
+          [x - 2, y - 2],
+          [x + Math.min(w || 10, 8), y - 2],
+          [x - 2, y + Math.min(h || 10, 8)],
+          [x + 1, y + 1]
+        ];
+        for (var i = 0; i < candidates.length; i++) {
+          var sx = Math.max(0, Math.floor(candidates[i][0]));
+          var sy = Math.max(0, Math.floor(candidates[i][1]));
+          try {
+            var px = ctx.getImageData(sx, sy, 1, 1).data;
+            if (px[3] > 0) {
+              var lum = (px[0] * 299 + px[1] * 587 + px[2] * 114) / 1000;
+              if (lum > 180 || i === candidates.length - 1) {
+                return 'rgb(' + px[0] + ', ' + px[1] + ', ' + px[2] + ')';
+              }
+            }
+          } catch (e) {}
+        }
+        return '#ffffff';
+      }
+
+      function parseFontStyle(fontName) {
+        var fn = (fontName || '').toLowerCase();
+        var fontFamily = 'inherit';
+        if (fn.indexOf('times') >= 0 || fn.indexOf('georgia') >= 0 || fn.indexOf('serif') >= 0) {
+          fontFamily = 'Georgia, "Times New Roman", serif';
+        } else if (fn.indexOf('mono') >= 0 || fn.indexOf('courier') >= 0) {
+          fontFamily = '"Courier New", monospace';
+        } else if (fn.indexOf('arial') >= 0 || fn.indexOf('helvetica') >= 0 || fn.indexOf('sans') >= 0) {
+          fontFamily = 'Arial, Helvetica, sans-serif';
+        }
+        var fontWeight = (fn.indexOf('bold') >= 0 || fn.indexOf('black') >= 0 || fn.indexOf('demi') >= 0 || fn.indexOf('heavy') >= 0) ? '700' : '400';
+        var fontStyle = (fn.indexOf('italic') >= 0 || fn.indexOf('oblique') >= 0) ? 'italic' : 'normal';
+        return { fontFamily: fontFamily, fontWeight: fontWeight, fontStyle: fontStyle };
       }
 
       async function renderPage(num) {
@@ -458,19 +489,27 @@
           var tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
           var fontSize = Math.max(8, Math.hypot(tx[0], tx[1]));
           var x = tx[4], y = tx[5] - fontSize, w = Math.max(24, (item.width || 40) * viewport.scale), h = fontSize * 1.25;
-          var fontName = (item.fontName || '').toLowerCase();
+          var parsed = parseFontStyle(item.fontName);
+          var bgColor = sampleBgColor(ctx, x, y, w, h);
           var el = document.createElement('div');
           el.id = 'native_' + num + '_' + idx; el.className = 'pdf-text-overlay';
           el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px';
-          el.style.fontSize = fontSize + 'px'; el.style.color = 'transparent';
+          el.style.fontSize = fontSize + 'px';
+          el.style.fontFamily = parsed.fontFamily;
+          el.style.fontWeight = parsed.fontWeight;
+          el.style.fontStyle = parsed.fontStyle;
+          el.style.color = 'transparent';
+          el.style.background = 'transparent';
           el.addEventListener('click', function (ev) {
             ev.stopPropagation();
             selectTextForEdit({
-              id: el.id, text: item.str, x: x, y: y, w: w, h: h, fontSize: fontSize,
-              fontFamily: fontName.indexOf('times') >= 0 ? 'Georgia, serif' : 'Arial, sans-serif',
-              fontWeight: fontName.indexOf('bold') >= 0 ? '700' : '400',
-              fontStyle: fontName.indexOf('italic') >= 0 ? 'italic' : 'normal',
-              color: '#000000', bgColor: sampleBgColor(ctx, x, y)
+              id: el.id, text: item.str, originalText: item.str, x: x, y: y, w: w, h: h, fontSize: fontSize,
+              fontFamily: parsed.fontFamily,
+              fontWeight: parsed.fontWeight,
+              fontStyle: parsed.fontStyle,
+              color: '#000000',
+              bgColor: bgColor,
+              styleModified: false
             });
           });
           textLayer.appendChild(el);
@@ -486,9 +525,9 @@
         if (!freeTextMode || !pdfDoc) return;
         var rect = document.getElementById('pdfCanvas').getBoundingClientRect();
         selectTextForEdit({
-          id: 'custom_' + Date.now(), text: '', x: e.clientX - rect.left, y: e.clientY - rect.top,
-          w: 120, h: 24, fontSize: 16, fontFamily: 'Arial, sans-serif', fontWeight: '400', fontStyle: 'normal',
-          color: '#000000', bgColor: '#ffffff'
+          id: 'custom_' + Date.now(), text: '', originalText: '', x: e.clientX - rect.left, y: e.clientY - rect.top,
+          w: 120, h: 24, fontSize: 16, fontFamily: 'inherit', fontWeight: '400', fontStyle: 'normal',
+          color: '#000000', bgColor: '#ffffff', styleModified: true
         });
       }
 
@@ -497,31 +536,81 @@
         if (!editedItems[currentPage]) editedItems[currentPage] = {};
         if (!editedItems[currentPage][info.id]) editedItems[currentPage][info.id] = Object.assign({}, info);
         var item = editedItems[currentPage][info.id];
+
+        document.querySelectorAll('#textLayer .pdf-text-overlay').forEach(function (node) {
+          node.classList.remove('active');
+        });
+        var currentEl = document.getElementById(info.id);
+        if (currentEl) currentEl.classList.add('active');
+
         document.getElementById('editBoxContainer').innerHTML =
           '<div class="bg-indigo-50/70 p-3 rounded-xl border border-indigo-200 space-y-2">' +
           '<textarea id="activeTextInput" rows="2" class="w-full p-2 text-xs bg-white border border-indigo-300 rounded-lg outline-none">' + item.text + '</textarea>' +
+          '<div class="grid grid-cols-2 gap-2">' +
+          '<select id="activeFontSelect" class="p-1.5 text-[11px] bg-white border border-indigo-200 rounded-lg outline-none">' +
+          '<option value="inherit"' + (item.fontFamily === 'inherit' ? ' selected' : '') + '>Keep Original Font</option>' +
+          '<option value="Arial, Helvetica, sans-serif"' + (item.fontFamily.indexOf('Arial') >= 0 ? ' selected' : '') + '>Arial / Sans</option>' +
+          '<option value="Georgia, &quot;Times New Roman&quot;, serif"' + (item.fontFamily.indexOf('Georgia') >= 0 ? ' selected' : '') + '>Times / Serif</option>' +
+          '<option value="&quot;Courier New&quot;, monospace"' + (item.fontFamily.indexOf('Courier') >= 0 ? ' selected' : '') + '>Mono</option>' +
+          '</select>' +
+          '<input type="color" id="activeColorInput" value="' + (item.color || '#000000') + '" class="w-full h-8 p-0.5 bg-white border border-indigo-200 rounded-lg cursor-pointer" />' +
+          '</div>' +
           '<button type="button" id="applyEditBtn" class="w-full bg-indigo-600 text-white py-1.5 rounded-lg text-xs font-semibold">Apply</button>' +
           '</div>';
-        document.getElementById('activeTextInput').addEventListener('input', applyActiveEdit);
-        document.getElementById('applyEditBtn').addEventListener('click', applyActiveEdit);
-        applyActiveEdit();
+
+        var inputEl = document.getElementById('activeTextInput');
+        var fontEl = document.getElementById('activeFontSelect');
+        var colorEl = document.getElementById('activeColorInput');
+
+        inputEl.addEventListener('input', function () { applyActiveEdit(false); });
+        fontEl.addEventListener('change', function () {
+          item.fontFamily = fontEl.value;
+          item.styleModified = true;
+          applyActiveEdit(true);
+        });
+        colorEl.addEventListener('input', function () {
+          item.color = colorEl.value;
+          item.styleModified = true;
+          applyActiveEdit(true);
+        });
+        document.getElementById('applyEditBtn').addEventListener('click', function () { applyActiveEdit(true); });
       }
 
-      function applyActiveEdit() {
+      function applyActiveEdit(forceApply) {
         var item = editedItems[currentPage] && editedItems[currentPage][activeEditId];
         if (!item) return;
-        item.text = document.getElementById('activeTextInput').value;
+        var inputEl = document.getElementById('activeTextInput');
+        var nextText = inputEl ? inputEl.value : item.text;
+        var textChanged = nextText !== item.originalText;
+        item.text = nextText;
+
         var el = document.getElementById(activeEditId);
         if (!el) {
           el = document.createElement('div'); el.id = activeEditId; el.className = 'pdf-text-overlay active';
           el.style.left = item.x + 'px'; el.style.top = item.y + 'px';
           el.addEventListener('click', function (ev) { ev.stopPropagation(); selectTextForEdit(item); });
           document.getElementById('textLayer').appendChild(el);
+        } else {
+          el.classList.add('active');
         }
-        el.textContent = item.text; el.style.minWidth = item.w + 'px'; el.style.height = item.h + 'px';
-        el.style.fontSize = item.fontSize + 'px'; el.style.fontFamily = item.fontFamily;
-        el.style.fontWeight = item.fontWeight; el.style.fontStyle = item.fontStyle;
-        el.style.color = item.color; el.style.background = item.bgColor;
+
+        if (!textChanged && !item.styleModified && !forceApply && item.id.indexOf('custom_') !== 0) {
+          el.style.color = 'transparent';
+          el.style.background = 'transparent';
+          return;
+        }
+
+        el.textContent = item.text;
+        el.style.minWidth = item.w + 'px';
+        el.style.height = item.h + 'px';
+        el.style.fontSize = item.fontSize + 'px';
+        if (item.fontFamily && item.fontFamily !== 'inherit') {
+          el.style.fontFamily = item.fontFamily;
+        }
+        el.style.fontWeight = item.fontWeight;
+        el.style.fontStyle = item.fontStyle;
+        el.style.color = item.color || '#000000';
+        el.style.background = item.bgColor || '#ffffff';
       }
 
       function changePage(delta) {
@@ -535,7 +624,9 @@
         var out = document.createElement('canvas'); out.width = base.width; out.height = base.height;
         var ctx = out.getContext('2d'); ctx.drawImage(base, 0, 0);
         Object.values(editedItems[currentPage] || {}).forEach(function (item) {
-          ctx.font = item.fontStyle + ' ' + item.fontWeight + ' ' + item.fontSize + 'px ' + item.fontFamily;
+          if (item.text === item.originalText && !item.styleModified && item.id.indexOf('custom_') !== 0) return;
+          var fontFam = (item.fontFamily && item.fontFamily !== 'inherit') ? item.fontFamily : 'Arial, Helvetica, sans-serif';
+          ctx.font = item.fontStyle + ' ' + item.fontWeight + ' ' + item.fontSize + 'px ' + fontFam;
           var w = Math.max(item.w, ctx.measureText(item.text).width + 8);
           ctx.fillStyle = item.bgColor || '#ffffff'; ctx.fillRect(item.x - 1, item.y - 1, w + 2, item.h + 2);
           ctx.fillStyle = item.color || '#000000'; ctx.fillText(item.text, item.x, item.y + item.fontSize);
