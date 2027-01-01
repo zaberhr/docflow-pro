@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DocFlow Pro - PDF Editor & Text Converter</title>
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="data:," />
   <meta name="theme-color" content="#4f46e5" />
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -542,19 +543,9 @@
           if (ch === '>') { inTag = false; continue; }
           if (!inTag) out += ch;
         }
-        out = out.split('
-').join('
-').trim();
+        out = out.split('\r\n').join('\n').trim();
         while (out.indexOf('  ') >= 0) out = out.split('  ').join(' ');
-        while (out.indexOf('
-
-
-') >= 0) out = out.split('
-
-
-').join('
-
-');
+        while (out.indexOf('\n\n\n') >= 0) out = out.split('\n\n\n').join('\n\n');
         return out;
       }
 
