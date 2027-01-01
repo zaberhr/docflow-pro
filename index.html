@@ -99,6 +99,7 @@
           <h3 class="text-xs font-bold text-indigo-900 uppercase tracking-wide mb-2">Upload PDF (Admin Only)</h3>
           <input type="text" id="pdfTitleInput" placeholder="PDF Title" class="w-full px-3 py-1.5 text-xs bg-white border border-indigo-200 rounded-lg mb-2 outline-none" />
           <input type="file" id="pdfFileInput" accept="application/pdf" class="w-full text-xs text-slate-600" />
+          <p id="pdfUploadStatus" class="text-[11px] text-indigo-700 mt-1.5 font-medium"></p>
         </div>
 
         <div class="p-4 border-b border-slate-200">
@@ -227,6 +228,17 @@
         if (u.indexOf('http://') !== 0 && u.indexOf('https://') !== 0) u = 'https://' + u;
         var m = u.match(/^https:\/\/([a-z0-9-]+)\.supabase\.co/i);
         return m ? 'https://' + m[1] + '.supabase.co' : u.replace(/\/+$/, '');
+      }
+
+      function sanitizeFileName(name) {
+        return (name || 'document.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
+      }
+
+      function setUploadStatus(msg, isError) {
+        var el = document.getElementById('pdfUploadStatus');
+        if (!el) return;
+        el.textContent = msg || '';
+        el.className = 'text-[11px] mt-1.5 font-medium ' + (isError ? 'text-rose-600' : 'text-indigo-700');
       }
 
       function setAuthMessage(msg, cls) {
@@ -367,6 +379,7 @@
       async function loadPdfList() {
         var res = await supabaseClient.from('pdf_documents').select('*').order('created_at', { ascending: false });
         var list = document.getElementById('pdfLibraryList');
+        if (res.error) { list.innerHTML = '<p class="text-rose-600">' + res.error.message + '</p>'; return; }
         if (!res.data || !res.data.length) { list.innerHTML = '<p class="text-slate-400">কোনো PDF আপলোড করা হয়নি।</p>'; return; }
         list.innerHTML = '';
         res.data.forEach(function (doc) {
@@ -382,14 +395,38 @@
       async function handlePdfUpload(e) {
         if (!currentProfile || currentProfile.role !== 'admin') { alert('শুধু Admin PDF Upload করতে পারবে।'); return; }
         var file = e.target.files[0]; if (!file) return;
-        var title = document.getElementById('pdfTitleInput').value.trim() || file.name;
-        var path = Date.now() + '_' + file.name;
-        var up = await supabaseClient.storage.from('pdfs').upload(path, file);
-        if (up.error) { alert(up.error.message); return; }
-        var pub = supabaseClient.storage.from('pdfs').getPublicUrl(path);
-        await supabaseClient.from('pdf_documents').insert({ title: title, file_url: pub.data.publicUrl, uploaded_by: currentUser.id });
-        await openPdfFromData(await file.arrayBuffer());
-        await loadPdfList();
+        var title = document.getElementById('pdfTitleInput').value.trim() || file.name.replace(/\.pdf$/i, '');
+        var path = Date.now() + '_' + sanitizeFileName(file.name);
+        setUploadStatus('Uploading PDF...');
+
+        try {
+          var buffer = await file.arrayBuffer();
+          var up = await supabaseClient.storage.from('pdfs').upload(path, file, { contentType: 'application/pdf', upsert: false });
+          if (up.error) {
+            setUploadStatus(up.error.message, true);
+            alert(up.error.message);
+            return;
+          }
+          var pub = supabaseClient.storage.from('pdfs').getPublicUrl(path);
+          var ins = await supabaseClient.from('pdf_documents').insert({
+            title: title,
+            file_url: pub.data.publicUrl,
+            uploaded_by: currentUser.id
+          });
+          if (ins.error) {
+            setUploadStatus(ins.error.message, true);
+            alert(ins.error.message);
+            return;
+          }
+          setUploadStatus('Uploaded: ' + title, false);
+          await openPdfFromData(buffer);
+          await loadPdfList();
+        } catch (err) {
+          setUploadStatus(err.message || 'Upload failed', true);
+          alert(err.message || 'Upload failed');
+        } finally {
+          e.target.value = '';
+        }
       }
 
       async function openPdfFromData(data) {

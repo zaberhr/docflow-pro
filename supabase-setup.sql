@@ -7,9 +7,17 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
   SELECT EXISTS (
-    SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin'
+    SELECT 1
+    FROM public.profiles
+    WHERE id = auth.uid()
+      AND role = 'admin'
+      AND COALESCE(is_approved, false) = true
   );
 $$;
+
+ALTER FUNCTION public.is_admin_user() OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.is_admin_user() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_admin_user() TO authenticated, anon;
 
 CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID REFERENCES auth.users ON DELETE CASCADE PRIMARY KEY,
@@ -42,6 +50,11 @@ CREATE TABLE IF NOT EXISTS public.admin_notifications (
   is_read BOOLEAN DEFAULT false,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
+
+GRANT USAGE ON SCHEMA public TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.profiles TO authenticated;
+GRANT SELECT, INSERT, DELETE ON public.pdf_documents TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.admin_notifications TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER AS $$
@@ -112,4 +125,15 @@ FOR SELECT USING (bucket_id = 'pdfs');
 
 DROP POLICY IF EXISTS "Only Admins can upload PDF files" ON storage.objects;
 CREATE POLICY "Only Admins can upload PDF files" ON storage.objects
-FOR INSERT WITH CHECK (bucket_id = 'pdfs' AND public.is_admin_user());
+FOR INSERT TO authenticated
+WITH CHECK (bucket_id = 'pdfs' AND public.is_admin_user());
+
+DROP POLICY IF EXISTS "Only Admins can update PDF files" ON storage.objects;
+CREATE POLICY "Only Admins can update PDF files" ON storage.objects
+FOR UPDATE TO authenticated
+USING (bucket_id = 'pdfs' AND public.is_admin_user());
+
+DROP POLICY IF EXISTS "Only Admins can delete PDF files" ON storage.objects;
+CREATE POLICY "Only Admins can delete PDF files" ON storage.objects
+FOR DELETE TO authenticated
+USING (bucket_id = 'pdfs' AND public.is_admin_user());
