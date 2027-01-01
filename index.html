@@ -305,14 +305,14 @@
 
           var res = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
           if (res.error) {
-            setAuthMessage(res.error.message + ' (Email confirm অন থাকলে Mail চেক করুন বা Supabase-এ Confirm করুন)');
+            setAuthMessage(res.error.message);
             return;
           }
           currentUser = res.data.user;
 
           var prof = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).single();
           if (prof.error || !prof.data) {
-            setAuthMessage('profiles টেবিলে আপনার রেকর্ড পাওয়া যায়নি। SQL trigger চেক করুন।');
+            setAuthMessage('profiles টেবিলে আপনার রেকর্ড পাওয়া যায়নি।');
             return;
           }
 
@@ -533,18 +533,46 @@
       function exportPDF() { if (!pdfDoc) return; var c = getMergedCanvas(); var pdf = new window.jspdf.jsPDF({ orientation: c.width > c.height ? 'l' : 'p', unit: 'px', format: [c.width, c.height] }); pdf.addImage(c.toDataURL('image/png'), 'PNG', 0, 0, c.width, c.height); pdf.save('edited-document.pdf'); }
       function exportSVG() { if (!pdfDoc) return; var c = getMergedCanvas(); var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + c.width + '" height="' + c.height + '"><image href="' + c.toDataURL('image/png') + '" width="' + c.width + '" height="' + c.height + '"/></svg>'; var a = document.createElement('a'); a.download = 'edited-page-' + currentPage + '.svg'; a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); a.click(); }
 
-      function convertText() {
-        var text = document.getElementById('inputText').value.replace(/<[^>]*>/g, '').replace(/
-/g, '
-').replace(/[ 	]+/g, ' ').replace(/
-{3,}/g, '
-
+      function cleanText(raw) {
+        var out = '';
+        var inTag = false;
+        for (var i = 0; i < raw.length; i++) {
+          var ch = raw[i];
+          if (ch === '<') { inTag = true; continue; }
+          if (ch === '>') { inTag = false; continue; }
+          if (!inTag) out += ch;
+        }
+        out = out.split('
+').join('
 ').trim();
+        while (out.indexOf('  ') >= 0) out = out.split('  ').join(' ');
+        while (out.indexOf('
+
+
+') >= 0) out = out.split('
+
+
+').join('
+
+');
+        return out;
+      }
+
+      function convertText() {
+        var text = cleanText(document.getElementById('inputText').value);
         var mode = document.getElementById('caseMode').value;
-        if (mode === 'sentence') text = text.toLowerCase().replace(/(^\s*\w|[.!?]\s+\w)/g, function (c) { return c.toUpperCase(); });
-        else if (mode === 'title') text = text.toLowerCase().replace(/\w/g, function (c) { return c.toUpperCase(); });
-        else if (mode === 'upper') text = text.toUpperCase();
-        else if (mode === 'lower') text = text.toLowerCase();
+        if (mode === 'sentence') {
+          text = text.toLowerCase();
+          if (text.length) text = text.charAt(0).toUpperCase() + text.slice(1);
+        } else if (mode === 'title') {
+          text = text.toLowerCase().split(' ').map(function (w) {
+            return w ? w.charAt(0).toUpperCase() + w.slice(1) : '';
+          }).join(' ');
+        } else if (mode === 'upper') {
+          text = text.toUpperCase();
+        } else if (mode === 'lower') {
+          text = text.toLowerCase();
+        }
         document.getElementById('outputText').value = text;
       }
 
