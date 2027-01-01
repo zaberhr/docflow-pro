@@ -3,6 +3,8 @@ import { useAuth } from '../contexts/Auth'
 import { supabase } from '../services/supabase'
 import Admin from './Admin'
 import Documents from './Documents'
+import TextConverter from './TextConverter'
+import Codes from './Codes'
 
 export default function Home() {
   const { profile, error, reload } = useAuth()
@@ -24,12 +26,14 @@ export default function Home() {
     <header className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-700">
       <strong>Smart PDF Editor</strong>{logout}
     </header>
-    <nav className="flex justify-center gap-2 p-3">
-      {['documents', ...(profile.role === 'admin' ? ['admin'] : []), 'profile'].map(t =>
+    <nav className="flex flex-wrap justify-center gap-2 p-3">
+      {['documents', 'text converter', 'qr & barcode', ...(profile.role === 'admin' ? ['admin'] : []), 'profile'].map(t =>
         <button key={t} aria-current={tab === t} className={tab === t ? 'btn capitalize' : 'link px-4 py-2 capitalize'} onClick={() => setTab(t)}>{t}</button>)}
     </nav>
     <main className="mx-auto max-w-3xl space-y-4 p-4">
       {tab === 'documents' && <Documents />}
+      {tab === 'text converter' && <TextConverter />}
+      {tab === 'qr & barcode' && <Codes />}
       {tab === 'admin' && profile.role === 'admin' && <Admin />}
       {tab === 'profile' && <>
       <h1 className="text-2xl font-bold">My profile</h1>
