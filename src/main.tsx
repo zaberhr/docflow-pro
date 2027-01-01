@@ -20,6 +20,6 @@ function App() {
 }
 
 createRoot(document.getElementById('root')!).render(
-  configured ? <BrowserRouter><AuthProvider><App /></AuthProvider></BrowserRouter>
+  configured ? <BrowserRouter basename={import.meta.env.BASE_URL}><AuthProvider><App /></AuthProvider></BrowserRouter>
     : <p className="p-8">Copy .env.example to .env, add your Supabase values, then restart.</p>,
 )

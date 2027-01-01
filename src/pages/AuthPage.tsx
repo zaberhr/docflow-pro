@@ -16,11 +16,11 @@ export default function AuthPage({ mode }: { mode: Mode }) {
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
     if ('confirm' in f && f.password !== f.confirm) return setMessage('Passwords do not match.')
     setBusy(true); setMessage('')
-    const origin = window.location.origin
+    const appUrl = window.location.origin + import.meta.env.BASE_URL
     const { error } =
       mode === 'login' ? await supabase.auth.signInWithPassword({ email: f.email, password: f.password })
-      : mode === 'register' ? await supabase.auth.signUp({ email: f.email, password: f.password, options: { data: { full_name: f.name.trim() }, emailRedirectTo: origin } })
-      : mode === 'forgot' ? await supabase.auth.resetPasswordForEmail(f.email, { redirectTo: `${origin}/reset-password` })
+      : mode === 'register' ? await supabase.auth.signUp({ email: f.email, password: f.password, options: { data: { full_name: f.name.trim() }, emailRedirectTo: appUrl } })
+      : mode === 'forgot' ? await supabase.auth.resetPasswordForEmail(f.email, { redirectTo: `${appUrl}reset-password` })
       : await supabase.auth.updateUser({ password: f.password })
     setBusy(false)
     if (error) return setMessage(error.message)
