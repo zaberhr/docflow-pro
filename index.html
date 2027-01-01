@@ -35,17 +35,17 @@
 
     <div class="flex items-center gap-2">
       <div id="notifBellWrap" class="relative hidden">
-        <button type="button" onclick="switchPage('admin')" class="bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg text-amber-300 text-xs font-semibold relative">
+        <button type="button" id="alertsBtn" class="bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg text-amber-300 text-xs font-semibold relative">
           Alerts <span id="notifCount" class="hidden ml-1 bg-rose-600 text-white text-[10px] px-1.5 rounded-full">0</span>
         </button>
       </div>
       <button type="button" id="installAppBtn" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-2.5 py-1.5 rounded-lg font-medium">
         Install App
       </button>
-      <button type="button" id="settingsBtn" onclick="openSettings()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
+      <button type="button" id="settingsBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
         DB Settings
       </button>
-      <button type="button" id="logoutBtn" onclick="logout()" class="hidden bg-rose-600 hover:bg-rose-500 text-xs px-2.5 py-1.5 rounded-lg font-medium">
+      <button type="button" id="logoutBtn" class="hidden bg-rose-600 hover:bg-rose-500 text-xs px-2.5 py-1.5 rounded-lg font-medium">
         Logout
       </button>
     </div>
@@ -59,7 +59,7 @@
         <p id="dbStatusText" class="text-[11px] mt-2 font-semibold text-amber-600">Supabase: Not Connected (DB Settings চাপুন)</p>
       </div>
 
-      <form id="authForm" onsubmit="handleAuth(event)" class="space-y-4">
+      <form id="authForm" class="space-y-4">
         <div id="nameField" class="hidden">
           <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
           <input type="text" id="authName" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="আপনার পূর্ণ নাম" />
@@ -78,7 +78,7 @@
       <div id="authMessage" class="mt-3 text-xs text-center text-rose-600 font-medium min-h-[16px]"></div>
 
       <div class="mt-4 text-center">
-        <button type="button" id="toggleRegisterLink" onclick="toggleAuthMode()" class="text-blue-600 hover:text-blue-700 font-bold text-sm underline-offset-4 hover:underline cursor-pointer">
+        <button type="button" id="toggleRegisterLink" class="text-blue-600 hover:text-blue-700 font-bold text-sm underline-offset-4 hover:underline cursor-pointer">
           New User or Register
         </button>
       </div>
@@ -87,9 +87,9 @@
 
   <div id="appWorkspace" class="hidden flex-1 flex flex-col overflow-hidden">
     <nav class="bg-white border-b border-slate-200 px-3 flex items-center gap-1 overflow-x-auto shrink-0">
-      <button type="button" onclick="switchPage('pdf')" id="navPdf" class="nav-btn px-3 py-3 text-xs sm:text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap">PDF Editor</button>
-      <button type="button" onclick="switchPage('converter')" id="navConverter" class="nav-btn px-3 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 whitespace-nowrap">Text Converter</button>
-      <button type="button" onclick="switchPage('admin')" id="navAdmin" class="hidden nav-btn px-3 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 whitespace-nowrap">Admin Panel</button>
+      <button type="button" id="navPdf" class="nav-btn px-3 py-3 text-xs sm:text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap">PDF Editor</button>
+      <button type="button" id="navConverter" class="nav-btn px-3 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 whitespace-nowrap">Text Converter</button>
+      <button type="button" id="navAdmin" class="hidden nav-btn px-3 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 whitespace-nowrap">Admin Panel</button>
     </nav>
 
     <section id="pagePdf" class="flex-1 flex flex-col lg:flex-row overflow-hidden">
@@ -97,13 +97,13 @@
         <div id="adminUploadBox" class="hidden p-4 bg-indigo-50 border-b border-indigo-100">
           <h3 class="text-xs font-bold text-indigo-900 uppercase tracking-wide mb-2">Upload PDF (Admin Only)</h3>
           <input type="text" id="pdfTitleInput" placeholder="PDF Title" class="w-full px-3 py-1.5 text-xs bg-white border border-indigo-200 rounded-lg mb-2 outline-none" />
-          <input type="file" id="pdfFileInput" accept="application/pdf" class="w-full text-xs text-slate-600" onchange="handlePdfUpload(event)" />
+          <input type="file" id="pdfFileInput" accept="application/pdf" class="w-full text-xs text-slate-600" />
         </div>
 
         <div class="p-4 border-b border-slate-200">
           <div class="flex items-center justify-between mb-2">
             <h3 class="text-xs font-bold text-slate-700 uppercase">Replace Text Box</h3>
-            <button type="button" onclick="toggleFreeTextMode()" id="freeTextBtn" class="text-[10px] px-2 py-1 rounded bg-slate-100 text-slate-700 font-semibold border border-slate-300">Scanned Mode: OFF</button>
+            <button type="button" id="freeTextBtn" class="text-[10px] px-2 py-1 rounded bg-slate-100 text-slate-700 font-semibold border border-slate-300">Scanned Mode: OFF</button>
           </div>
           <div id="editBoxContainer">
             <p class="text-xs text-slate-400 italic py-3 text-center bg-slate-50 rounded-lg border border-dashed border-slate-200">Click any text on PDF</p>
@@ -119,18 +119,18 @@
       <div class="flex-1 flex flex-col bg-slate-200/70 overflow-hidden">
         <div class="bg-white border-b border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="changePage(-1)" class="px-2 py-1 bg-slate-100 rounded text-xs font-bold">Prev</button>
+            <button type="button" id="prevPageBtn" class="px-2 py-1 bg-slate-100 rounded text-xs font-bold">Prev</button>
             <span id="pageIndicator" class="text-xs font-semibold px-2">Page 1 / 1</span>
-            <button type="button" onclick="changePage(1)" class="px-2 py-1 bg-slate-100 rounded text-xs font-bold">Next</button>
+            <button type="button" id="nextPageBtn" class="px-2 py-1 bg-slate-100 rounded text-xs font-bold">Next</button>
           </div>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="exportPDF()" class="bg-indigo-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold">PDF</button>
-            <button type="button" onclick="exportPNG()" class="bg-emerald-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold">PNG</button>
-            <button type="button" onclick="exportSVG()" class="bg-slate-800 text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold">SVG</button>
+            <button type="button" id="exportPdfBtn" class="bg-indigo-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold">PDF</button>
+            <button type="button" id="exportPngBtn" class="bg-emerald-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold">PNG</button>
+            <button type="button" id="exportSvgBtn" class="bg-slate-800 text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold">SVG</button>
           </div>
         </div>
         <div class="flex-1 overflow-auto p-4 flex justify-center items-start custom-scroll">
-          <div id="pdfWrapper" class="pdf-canvas-wrapper hidden" onclick="handleCanvasClick(event)">
+          <div id="pdfWrapper" class="pdf-canvas-wrapper hidden">
             <canvas id="pdfCanvas"></canvas>
             <div id="textLayer" class="absolute inset-0"></div>
           </div>
@@ -144,18 +144,18 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h2 class="text-lg font-bold text-slate-900">Proper Text Converter</h2>
           <div class="flex items-center gap-2">
-            <select id="caseMode" onchange="convertText()" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-medium">
+            <select id="caseMode" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-medium">
               <option value="sentence">Sentence Case</option>
               <option value="title">Title Case</option>
               <option value="upper">UPPERCASE</option>
               <option value="lower">lowercase</option>
               <option value="preserve">Clean Spacing Only</option>
             </select>
-            <button type="button" onclick="copyConvertedText()" class="bg-indigo-600 text-white text-xs px-3.5 py-1.5 rounded-lg font-semibold">Copy Plain Text</button>
+            <button type="button" id="copyTextBtn" class="bg-indigo-600 text-white text-xs px-3.5 py-1.5 rounded-lg font-semibold">Copy Plain Text</button>
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <textarea id="inputText" oninput="convertText()" rows="15" placeholder="Paste text here..." class="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm outline-none"></textarea>
+          <textarea id="inputText" rows="15" placeholder="Paste text here..." class="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm outline-none"></textarea>
           <textarea id="outputText" readonly rows="15" placeholder="Converted plain text..." class="w-full p-3 bg-emerald-50/40 border border-emerald-200 rounded-xl text-sm outline-none"></textarea>
         </div>
       </div>
@@ -194,352 +194,464 @@
         <input type="text" id="sbKey" placeholder="Publishable / Anon Key" class="w-full px-3 py-2 border rounded-lg text-xs" />
       </div>
       <div class="flex justify-end gap-2 mt-5">
-        <button type="button" onclick="closeSettings()" class="px-4 py-2 text-xs font-semibold text-slate-600">Close</button>
-        <button type="button" onclick="saveSupabaseConfig()" class="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg">Save</button>
+        <button type="button" id="closeSettingsBtn" class="px-4 py-2 text-xs font-semibold text-slate-600">Close</button>
+        <button type="button" id="saveSettingsBtn" class="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg">Save</button>
       </div>
     </div>
   </div>
 
   <script>
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').then(r => r.update()).catch(() => {});
-    }
+    (function () {
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').then(function (r) { r.update(); }).catch(function () {});
+      }
 
-    let deferredPrompt;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault(); deferredPrompt = e;
-      document.getElementById('installAppBtn').classList.remove('hidden');
-    });
-    document.getElementById('installAppBtn').addEventListener('click', async () => {
-      if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
-    });
+      var deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('installAppBtn').classList.remove('hidden');
+      });
 
-    let supabaseClient = null, currentUser = null, currentProfile = null;
-    let pdfDoc = null, currentPage = 1, freeTextMode = false;
-    let editedItems = {}, activeEditId = null, isRegisterMode = false;
+      var supabaseClient = null, currentUser = null, currentProfile = null;
+      var pdfDoc = null, currentPage = 1, freeTextMode = false;
+      var editedItems = {}, activeEditId = null, isRegisterMode = false;
 
-    function initSupabase() {
-      const savedUrl = (localStorage.getItem('sb_url') || '').trim();
-      const savedKey = (localStorage.getItem('sb_key') || '').trim();
-      document.getElementById('sbUrl').value = savedUrl;
-      document.getElementById('sbKey').value = savedKey;
-      const statusEl = document.getElementById('dbStatusText');
+      function setAuthMessage(msg, cls) {
+        var el = document.getElementById('authMessage');
+        el.className = 'mt-3 text-xs text-center font-medium min-h-[16px] ' + (cls || 'text-rose-600');
+        el.textContent = msg || '';
+      }
 
-      if (savedUrl && savedKey && window.supabase?.createClient) {
+      function initSupabase() {
+        var savedUrl = (localStorage.getItem('sb_url') || '').trim();
+        var savedKey = (localStorage.getItem('sb_key') || '').trim();
+        document.getElementById('sbUrl').value = savedUrl;
+        document.getElementById('sbKey').value = savedKey;
+        var statusEl = document.getElementById('dbStatusText');
+
+        if (savedUrl && savedKey && window.supabase && typeof window.supabase.createClient === 'function') {
+          try {
+            supabaseClient = window.supabase.createClient(savedUrl, savedKey);
+            statusEl.textContent = 'Supabase: Connected';
+            statusEl.className = 'text-[11px] mt-2 font-semibold text-emerald-600';
+          } catch (err) {
+            supabaseClient = null;
+            statusEl.textContent = 'Supabase: Invalid URL/Key';
+            statusEl.className = 'text-[11px] mt-2 font-semibold text-rose-600';
+          }
+        } else {
+          supabaseClient = null;
+          statusEl.textContent = 'Supabase: Not Connected (DB Settings চাপুন)';
+          statusEl.className = 'text-[11px] mt-2 font-semibold text-amber-600';
+        }
+      }
+
+      function openSettings() {
+        document.getElementById('settingsModal').classList.remove('hidden');
+      }
+
+      function closeSettings() {
+        document.getElementById('settingsModal').classList.add('hidden');
+      }
+
+      function saveSupabaseConfig() {
+        var url = document.getElementById('sbUrl').value.trim();
+        var key = document.getElementById('sbKey').value.trim();
+        if (!url || !key) {
+          alert('URL এবং Key দুটোই দিন।');
+          return;
+        }
+        localStorage.setItem('sb_url', url);
+        localStorage.setItem('sb_key', key);
+        initSupabase();
+        closeSettings();
+        setAuthMessage('Supabase সেভ হয়েছে। এখন Login বা Register করুন।', 'text-emerald-600');
+      }
+
+      function toggleAuthMode() {
+        isRegisterMode = !isRegisterMode;
+        document.getElementById('authTitle').textContent = isRegisterMode ? 'Register' : 'Login';
+        document.getElementById('authSubmitBtn').textContent = isRegisterMode ? 'Register' : 'Login';
+        document.getElementById('nameField').classList.toggle('hidden', !isRegisterMode);
+        document.getElementById('toggleRegisterLink').textContent = isRegisterMode ? 'Already have an account? Login' : 'New User or Register';
+        setAuthMessage('');
+      }
+
+      async function handleAuth(e) {
+        e.preventDefault();
+        initSupabase();
+        if (!supabaseClient) {
+          openSettings();
+          setAuthMessage('আগে DB Settings-এ Supabase URL ও Key সেভ করুন।');
+          return;
+        }
+        var email = document.getElementById('authEmail').value.trim();
+        var password = document.getElementById('authPassword').value;
+        var fullName = document.getElementById('authName').value.trim();
+        setAuthMessage('Processing...', 'text-slate-600');
+
         try {
-          supabaseClient = window.supabase.createClient(savedUrl, savedKey);
-          statusEl.textContent = 'Supabase: Connected';
-          statusEl.className = 'text-[11px] mt-2 font-semibold text-emerald-600';
+          if (isRegisterMode) {
+            var reg = await supabaseClient.auth.signUp({ email: email, password: password, options: { data: { full_name: fullName } } });
+            if (reg.error) { setAuthMessage(reg.error.message); return; }
+            toggleAuthMode();
+            setAuthMessage('Registration সম্পন্ন হয়েছে। Admin Approval দিলে Login করতে পারবেন।', 'text-emerald-600');
+            return;
+          }
+
+          var res = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
+          if (res.error) {
+            setAuthMessage(res.error.message + ' (Email confirm অন থাকলে Mail চেক করুন বা Supabase-এ Confirm করুন)');
+            return;
+          }
+          currentUser = res.data.user;
+
+          var prof = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).single();
+          if (prof.error || !prof.data) {
+            setAuthMessage('profiles টেবিলে আপনার রেকর্ড পাওয়া যায়নি। SQL trigger চেক করুন।');
+            return;
+          }
+
+          if (prof.data.role !== 'admin' && !prof.data.is_approved) {
+            await supabaseClient.auth.signOut();
+            setAuthMessage('আপনার অ্যাকাউন্ট এখনো Admin Approve করেনি।');
+            return;
+          }
+
+          currentProfile = prof.data;
+          enterApp();
         } catch (err) {
-          statusEl.textContent = 'Supabase: Invalid URL/Key';
-          statusEl.className = 'text-[11px] mt-2 font-semibold text-rose-600';
+          setAuthMessage(err.message || 'Authentication error');
         }
-      } else {
-        supabaseClient = null;
-        statusEl.textContent = 'Supabase: Not Connected (DB Settings চাপুন)';
-        statusEl.className = 'text-[11px] mt-2 font-semibold text-amber-600';
       }
-    }
-    initSupabase();
 
-    function openSettings() { document.getElementById('settingsModal').classList.remove('hidden'); }
-    function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
-    function saveSupabaseConfig() {
-      const url = document.getElementById('sbUrl').value.trim();
-      const key = document.getElementById('sbKey').value.trim();
-      if (!url || !key) return alert('URL এবং Key দুটোই দিন।');
-      localStorage.setItem('sb_url', url);
-      localStorage.setItem('sb_key', key);
-      initSupabase();
-      closeSettings();
-      setAuthMessage('Supabase সেভ হয়েছে। এখন Login বা Register করুন।', 'text-emerald-600');
-    }
+      async function enterApp() {
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('appWorkspace').classList.remove('hidden');
+        document.getElementById('logoutBtn').classList.remove('hidden');
 
-    function setAuthMessage(msg, cls = 'text-rose-600') {
-      const el = document.getElementById('authMessage');
-      el.className = `mt-3 text-xs text-center font-medium min-h-[16px] ${cls}`;
-      el.textContent = msg;
-    }
+        var isAdmin = currentProfile.role === 'admin';
+        document.getElementById('roleBadge').textContent = isAdmin ? 'ADMIN PANEL' : 'USER PANEL';
+        document.getElementById('adminUploadBox').classList.toggle('hidden', !isAdmin);
+        document.getElementById('navAdmin').classList.toggle('hidden', !isAdmin);
+        document.getElementById('notifBellWrap').classList.toggle('hidden', !isAdmin);
 
-    function toggleAuthMode() {
-      isRegisterMode = !isRegisterMode;
-      document.getElementById('authTitle').textContent = isRegisterMode ? 'Register' : 'Login';
-      document.getElementById('authSubmitBtn').textContent = isRegisterMode ? 'Register' : 'Login';
-      document.getElementById('nameField').classList.toggle('hidden', !isRegisterMode);
-      document.getElementById('toggleRegisterLink').textContent = isRegisterMode ? 'Already have an account? Login' : 'New User or Register';
-      setAuthMessage('');
-    }
-
-    async function handleAuth(e) {
-      e.preventDefault();
-      initSupabase();
-      if (!supabaseClient) {
-        openSettings();
-        return setAuthMessage('আগে DB Settings-এ Supabase URL ও Key সেভ করুন।');
-      }
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      const fullName = document.getElementById('authName').value.trim();
-      setAuthMessage('Processing...', 'text-slate-600');
-
-      try {
-        if (isRegisterMode) {
-          const { error } = await supabaseClient.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
-          if (error) return setAuthMessage(error.message);
-          toggleAuthMode();
-          return setAuthMessage('Registration সম্পন্ন হয়েছে। Admin Approval দিলে Login করতে পারবেন।', 'text-emerald-600');
+        await loadPdfList();
+        if (isAdmin) {
+          await loadAdminNotifications();
+          await loadAdminUsers();
         }
+      }
 
-        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-        if (error) return setAuthMessage(error.message + ' (Email confirm অন থাকলে Mail চেক করুন বা Supabase-এ Confirm করুন)');
-        currentUser = data.user;
+      async function logout() {
+        if (supabaseClient) await supabaseClient.auth.signOut().catch(function () {});
+        location.reload();
+      }
 
-        const { data: profile, error: pErr } = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).single();
-        if (pErr || !profile) return setAuthMessage('profiles টেবিলে আপনার রেকর্ড পাওয়া যায়নি। SQL trigger চেক করুন।');
-
-        if (profile.role !== 'admin' && !profile.is_approved) {
-          await supabaseClient.auth.signOut();
-          return setAuthMessage('আপনার অ্যাকাউন্ট এখনো Admin Approve করেনি।');
+      function switchPage(page) {
+        ['pdf', 'converter', 'admin'].forEach(function (p) {
+          document.getElementById('page' + p.charAt(0).toUpperCase() + p.slice(1)).classList.add('hidden');
+          var btn = document.getElementById('nav' + p.charAt(0).toUpperCase() + p.slice(1));
+          if (btn) {
+            btn.classList.remove('border-indigo-600', 'text-indigo-600');
+            btn.classList.add('border-transparent', 'text-slate-500');
+          }
+        });
+        document.getElementById('page' + page.charAt(0).toUpperCase() + page.slice(1)).classList.remove('hidden');
+        var active = document.getElementById('nav' + page.charAt(0).toUpperCase() + page.slice(1));
+        if (active) {
+          active.classList.add('border-indigo-600', 'text-indigo-600');
+          active.classList.remove('border-transparent', 'text-slate-500');
         }
-
-        currentProfile = profile;
-        enterApp();
-      } catch (err) {
-        setAuthMessage(err.message || 'Authentication error');
       }
-    }
 
-    async function enterApp() {
-      document.getElementById('authScreen').classList.add('hidden');
-      document.getElementById('appWorkspace').classList.remove('hidden');
-      document.getElementById('logoutBtn').classList.remove('hidden');
-
-      const isAdmin = currentProfile.role === 'admin';
-      document.getElementById('roleBadge').textContent = isAdmin ? 'ADMIN PANEL' : 'USER PANEL';
-      document.getElementById('adminUploadBox').classList.toggle('hidden', !isAdmin);
-      document.getElementById('navAdmin').classList.toggle('hidden', !isAdmin);
-      document.getElementById('notifBellWrap').classList.toggle('hidden', !isAdmin);
-
-      await loadPdfList();
-      if (isAdmin) {
-        await loadAdminNotifications();
-        await loadAdminUsers();
-      }
-    }
-
-    async function logout() {
-      if (supabaseClient) await supabaseClient.auth.signOut().catch(() => {});
-      location.reload();
-    }
-
-    function switchPage(page) {
-      ['pdf', 'converter', 'admin'].forEach(p => {
-        document.getElementById('page' + p.charAt(0).toUpperCase() + p.slice(1)).classList.add('hidden');
-        const btn = document.getElementById('nav' + p.charAt(0).toUpperCase() + p.slice(1));
-        if (btn) { btn.classList.remove('border-indigo-600', 'text-indigo-600'); btn.classList.add('border-transparent', 'text-slate-500'); }
-      });
-      document.getElementById('page' + page.charAt(0).toUpperCase() + page.slice(1)).classList.remove('hidden');
-      const active = document.getElementById('nav' + page.charAt(0).toUpperCase() + page.slice(1));
-      if (active) { active.classList.add('border-indigo-600', 'text-indigo-600'); active.classList.remove('border-transparent', 'text-slate-500'); }
-    }
-
-    async function loadPdfList() {
-      const { data } = await supabaseClient.from('pdf_documents').select('*').order('created_at', { ascending: false });
-      const list = document.getElementById('pdfLibraryList');
-      if (!data || !data.length) return (list.innerHTML = '<p class="text-slate-400">কোনো PDF আপলোড করা হয়নি।</p>');
-      list.innerHTML = '';
-      data.forEach(doc => {
-        const btn = document.createElement('button');
-        btn.className = 'w-full text-left p-2.5 rounded-lg border border-slate-200 hover:bg-indigo-50 font-medium flex justify-between';
-        btn.innerHTML = `<span class="truncate">${doc.title}</span><span class="text-[10px] text-indigo-600">Edit</span>`;
-        btn.onclick = async () => { const res = await fetch(doc.file_url); openPdfFromData(await res.arrayBuffer()); };
-        list.appendChild(btn);
-      });
-    }
-
-    async function handlePdfUpload(e) {
-      if (currentProfile?.role !== 'admin') return alert('শুধু Admin PDF Upload করতে পারবে।');
-      const file = e.target.files[0];
-      if (!file) return;
-      const title = document.getElementById('pdfTitleInput').value.trim() || file.name;
-      const path = `${Date.now()}_${file.name}`;
-      const { error } = await supabaseClient.storage.from('pdfs').upload(path, file);
-      if (error) return alert(error.message);
-      const { data: pub } = supabaseClient.storage.from('pdfs').getPublicUrl(path);
-      await supabaseClient.from('pdf_documents').insert({ title, file_url: pub.publicUrl, uploaded_by: currentUser.id });
-      await openPdfFromData(await file.arrayBuffer());
-      await loadPdfList();
-    }
-
-    async function openPdfFromData(data) {
-      pdfDoc = await pdfjsLib.getDocument({ data }).promise;
-      currentPage = 1; editedItems = {}; activeEditId = null;
-      document.getElementById('pdfPlaceholder').classList.add('hidden');
-      document.getElementById('pdfWrapper').classList.remove('hidden');
-      renderPage(currentPage);
-    }
-
-    function sampleBgColor(ctx, x, y) {
-      try {
-        const px = ctx.getImageData(Math.max(0, Math.floor(x + 1)), Math.max(0, Math.floor(y + 1)), 1, 1).data;
-        return px[3] === 0 ? '#ffffff' : `rgb(${px[0]}, ${px[1]}, ${px[2]})`;
-      } catch { return '#ffffff'; }
-    }
-
-    async function renderPage(num) {
-      const page = await pdfDoc.getPage(num);
-      const viewport = page.getViewport({ scale: 1.4 });
-      const canvas = document.getElementById('pdfCanvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = viewport.width; canvas.height = viewport.height;
-      await page.render({ canvasContext: ctx, viewport }).promise;
-      document.getElementById('pageIndicator').textContent = `Page ${num} / ${pdfDoc.numPages}`;
-      const textLayer = document.getElementById('textLayer');
-      textLayer.innerHTML = '';
-      const textContent = await page.getTextContent();
-      textContent.items.forEach((item, idx) => {
-        if (!item.str.trim()) return;
-        const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
-        const fontSize = Math.max(8, Math.hypot(tx[0], tx[1]));
-        const x = tx[4], y = tx[5] - fontSize;
-        const w = Math.max(24, (item.width || 40) * viewport.scale), h = fontSize * 1.25;
-        const fontName = (item.fontName || '').toLowerCase();
-        const el = document.createElement('div');
-        el.id = `native_${num}_${idx}`;
-        el.className = 'pdf-text-overlay';
-        el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px';
-        el.style.fontSize = fontSize + 'px'; el.style.color = 'transparent';
-        el.onclick = (ev) => {
-          ev.stopPropagation();
-          selectTextForEdit({
-            id: el.id, text: item.str, x, y, w, h, fontSize,
-            fontFamily: fontName.includes('times') ? 'Georgia, serif' : 'Arial, sans-serif',
-            fontWeight: fontName.includes('bold') ? '700' : '400',
-            fontStyle: fontName.includes('italic') ? 'italic' : 'normal',
-            color: '#000000', bgColor: sampleBgColor(ctx, x, y)
+      async function loadPdfList() {
+        var res = await supabaseClient.from('pdf_documents').select('*').order('created_at', { ascending: false });
+        var list = document.getElementById('pdfLibraryList');
+        if (!res.data || !res.data.length) {
+          list.innerHTML = '<p class="text-slate-400">কোনো PDF আপলোড করা হয়নি।</p>';
+          return;
+        }
+        list.innerHTML = '';
+        res.data.forEach(function (doc) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left p-2.5 rounded-lg border border-slate-200 hover:bg-indigo-50 font-medium flex justify-between';
+          btn.innerHTML = '<span class="truncate">' + doc.title + '</span><span class="text-[10px] text-indigo-600">Edit</span>';
+          btn.addEventListener('click', async function () {
+            var r = await fetch(doc.file_url);
+            openPdfFromData(await r.arrayBuffer());
           });
-        };
-        textLayer.appendChild(el);
-      });
-    }
-
-    function toggleFreeTextMode() {
-      freeTextMode = !freeTextMode;
-      document.getElementById('freeTextBtn').textContent = `Scanned Mode: ${freeTextMode ? 'ON' : 'OFF'}`;
-    }
-
-    function handleCanvasClick(e) {
-      if (!freeTextMode || !pdfDoc) return;
-      const rect = document.getElementById('pdfCanvas').getBoundingClientRect();
-      selectTextForEdit({
-        id: 'custom_' + Date.now(), text: '', x: e.clientX - rect.left, y: e.clientY - rect.top,
-        w: 120, h: 24, fontSize: 16, fontFamily: 'Arial, sans-serif', fontWeight: '400', fontStyle: 'normal',
-        color: '#000000', bgColor: '#ffffff'
-      });
-    }
-
-    function selectTextForEdit(info) {
-      activeEditId = info.id;
-      if (!editedItems[currentPage]) editedItems[currentPage] = {};
-      if (!editedItems[currentPage][info.id]) editedItems[currentPage][info.id] = { ...info };
-      const item = editedItems[currentPage][info.id];
-      document.getElementById('editBoxContainer').innerHTML = `
-        <div class="bg-indigo-50/70 p-3 rounded-xl border border-indigo-200 space-y-2">
-          <textarea id="activeTextInput" rows="2" oninput="applyActiveEdit()" class="w-full p-2 text-xs bg-white border border-indigo-300 rounded-lg outline-none">${item.text}</textarea>
-          <button type="button" onclick="applyActiveEdit()" class="w-full bg-indigo-600 text-white py-1.5 rounded-lg text-xs font-semibold">Apply</button>
-        </div>`;
-      applyActiveEdit();
-    }
-
-    function applyActiveEdit() {
-      const item = editedItems[currentPage]?.[activeEditId];
-      if (!item) return;
-      item.text = document.getElementById('activeTextInput').value;
-      let el = document.getElementById(activeEditId);
-      if (!el) {
-        el = document.createElement('div'); el.id = activeEditId; el.className = 'pdf-text-overlay active';
-        el.style.left = item.x + 'px'; el.style.top = item.y + 'px';
-        el.onclick = (ev) => { ev.stopPropagation(); selectTextForEdit(item); };
-        document.getElementById('textLayer').appendChild(el);
+          list.appendChild(btn);
+        });
       }
-      el.textContent = item.text; el.style.minWidth = item.w + 'px'; el.style.height = item.h + 'px';
-      el.style.fontSize = item.fontSize + 'px'; el.style.fontFamily = item.fontFamily;
-      el.style.fontWeight = item.fontWeight; el.style.fontStyle = item.fontStyle;
-      el.style.color = item.color; el.style.background = item.bgColor;
-    }
 
-    function changePage(delta) {
-      if (!pdfDoc) return;
-      const next = currentPage + delta;
-      if (next >= 1 && next <= pdfDoc.numPages) { currentPage = next; renderPage(currentPage); }
-    }
+      async function handlePdfUpload(e) {
+        if (!currentProfile || currentProfile.role !== 'admin') {
+          alert('শুধু Admin PDF Upload করতে পারবে।');
+          return;
+        }
+        var file = e.target.files[0];
+        if (!file) return;
+        var title = document.getElementById('pdfTitleInput').value.trim() || file.name;
+        var path = Date.now() + '_' + file.name;
+        var up = await supabaseClient.storage.from('pdfs').upload(path, file);
+        if (up.error) { alert(up.error.message); return; }
+        var pub = supabaseClient.storage.from('pdfs').getPublicUrl(path);
+        await supabaseClient.from('pdf_documents').insert({ title: title, file_url: pub.data.publicUrl, uploaded_by: currentUser.id });
+        await openPdfFromData(await file.arrayBuffer());
+        await loadPdfList();
+      }
 
-    function getMergedCanvas() {
-      const base = document.getElementById('pdfCanvas');
-      const out = document.createElement('canvas');
-      out.width = base.width; out.height = base.height;
-      const ctx = out.getContext('2d');
-      ctx.drawImage(base, 0, 0);
-      Object.values(editedItems[currentPage] || {}).forEach(item => {
-        ctx.font = `${item.fontStyle} ${item.fontWeight} ${item.fontSize}px ${item.fontFamily}`;
-        const w = Math.max(item.w, ctx.measureText(item.text).width + 8);
-        ctx.fillStyle = item.bgColor || '#ffffff';
-        ctx.fillRect(item.x - 1, item.y - 1, w + 2, item.h + 2);
-        ctx.fillStyle = item.color || '#000000';
-        ctx.fillText(item.text, item.x, item.y + item.fontSize);
-      });
-      return out;
-    }
+      async function openPdfFromData(data) {
+        pdfDoc = await pdfjsLib.getDocument({ data: data }).promise;
+        currentPage = 1; editedItems = {}; activeEditId = null;
+        document.getElementById('pdfPlaceholder').classList.add('hidden');
+        document.getElementById('pdfWrapper').classList.remove('hidden');
+        renderPage(currentPage);
+      }
 
-    function exportPNG() { if (!pdfDoc) return; const a = document.createElement('a'); a.download = `edited-page-${currentPage}.png`; a.href = getMergedCanvas().toDataURL('image/png'); a.click(); }
-    function exportPDF() { if (!pdfDoc) return; const c = getMergedCanvas(); const pdf = new window.jspdf.jsPDF({ orientation: c.width > c.height ? 'l' : 'p', unit: 'px', format: [c.width, c.height] }); pdf.addImage(c.toDataURL('image/png'), 'PNG', 0, 0, c.width, c.height); pdf.save('edited-document.pdf'); }
-    function exportSVG() { if (!pdfDoc) return; const c = getMergedCanvas(); const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${c.width}" height="${c.height}"><image href="${c.toDataURL('image/png')}" width="${c.width}" height="${c.height}"/></svg>`; const a = document.createElement('a'); a.download = `edited-page-${currentPage}.svg`; a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); a.click(); }
+      function sampleBgColor(ctx, x, y) {
+        try {
+          var px = ctx.getImageData(Math.max(0, Math.floor(x + 1)), Math.max(0, Math.floor(y + 1)), 1, 1).data;
+          return px[3] === 0 ? '#ffffff' : 'rgb(' + px[0] + ', ' + px[1] + ', ' + px[2] + ')';
+        } catch (e) { return '#ffffff'; }
+      }
 
-    function convertText() {
-      let text = document.getElementById('inputText').value.replace(/<[^>]*>/g, '').replace(/
+      async function renderPage(num) {
+        var page = await pdfDoc.getPage(num);
+        var viewport = page.getViewport({ scale: 1.4 });
+        var canvas = document.getElementById('pdfCanvas');
+        var ctx = canvas.getContext('2d');
+        canvas.width = viewport.width; canvas.height = viewport.height;
+        await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+        document.getElementById('pageIndicator').textContent = 'Page ' + num + ' / ' + pdfDoc.numPages;
+        var textLayer = document.getElementById('textLayer');
+        textLayer.innerHTML = '';
+        var textContent = await page.getTextContent();
+        textContent.items.forEach(function (item, idx) {
+          if (!item.str.trim()) return;
+          var tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+          var fontSize = Math.max(8, Math.hypot(tx[0], tx[1]));
+          var x = tx[4], y = tx[5] - fontSize;
+          var w = Math.max(24, (item.width || 40) * viewport.scale), h = fontSize * 1.25;
+          var fontName = (item.fontName || '').toLowerCase();
+          var el = document.createElement('div');
+          el.id = 'native_' + num + '_' + idx;
+          el.className = 'pdf-text-overlay';
+          el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px';
+          el.style.fontSize = fontSize + 'px'; el.style.color = 'transparent';
+          el.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            selectTextForEdit({
+              id: el.id, text: item.str, x: x, y: y, w: w, h: h, fontSize: fontSize,
+              fontFamily: fontName.indexOf('times') >= 0 ? 'Georgia, serif' : 'Arial, sans-serif',
+              fontWeight: fontName.indexOf('bold') >= 0 ? '700' : '400',
+              fontStyle: fontName.indexOf('italic') >= 0 ? 'italic' : 'normal',
+              color: '#000000', bgColor: sampleBgColor(ctx, x, y)
+            });
+          });
+          textLayer.appendChild(el);
+        });
+      }
+
+      function toggleFreeTextMode() {
+        freeTextMode = !freeTextMode;
+        document.getElementById('freeTextBtn').textContent = 'Scanned Mode: ' + (freeTextMode ? 'ON' : 'OFF');
+      }
+
+      function handleCanvasClick(e) {
+        if (!freeTextMode || !pdfDoc) return;
+        var rect = document.getElementById('pdfCanvas').getBoundingClientRect();
+        selectTextForEdit({
+          id: 'custom_' + Date.now(), text: '', x: e.clientX - rect.left, y: e.clientY - rect.top,
+          w: 120, h: 24, fontSize: 16, fontFamily: 'Arial, sans-serif', fontWeight: '400', fontStyle: 'normal',
+          color: '#000000', bgColor: '#ffffff'
+        });
+      }
+
+      function selectTextForEdit(info) {
+        activeEditId = info.id;
+        if (!editedItems[currentPage]) editedItems[currentPage] = {};
+        if (!editedItems[currentPage][info.id]) editedItems[currentPage][info.id] = Object.assign({}, info);
+        var item = editedItems[currentPage][info.id];
+        document.getElementById('editBoxContainer').innerHTML =
+          '<div class="bg-indigo-50/70 p-3 rounded-xl border border-indigo-200 space-y-2">' +
+          '<textarea id="activeTextInput" rows="2" class="w-full p-2 text-xs bg-white border border-indigo-300 rounded-lg outline-none">' + item.text + '</textarea>' +
+          '<button type="button" id="applyEditBtn" class="w-full bg-indigo-600 text-white py-1.5 rounded-lg text-xs font-semibold">Apply</button>' +
+          '</div>';
+        document.getElementById('activeTextInput').addEventListener('input', applyActiveEdit);
+        document.getElementById('applyEditBtn').addEventListener('click', applyActiveEdit);
+        applyActiveEdit();
+      }
+
+      function applyActiveEdit() {
+        var item = editedItems[currentPage] && editedItems[currentPage][activeEditId];
+        if (!item) return;
+        item.text = document.getElementById('activeTextInput').value;
+        var el = document.getElementById(activeEditId);
+        if (!el) {
+          el = document.createElement('div'); el.id = activeEditId; el.className = 'pdf-text-overlay active';
+          el.style.left = item.x + 'px'; el.style.top = item.y + 'px';
+          el.addEventListener('click', function (ev) { ev.stopPropagation(); selectTextForEdit(item); });
+          document.getElementById('textLayer').appendChild(el);
+        }
+        el.textContent = item.text; el.style.minWidth = item.w + 'px'; el.style.height = item.h + 'px';
+        el.style.fontSize = item.fontSize + 'px'; el.style.fontFamily = item.fontFamily;
+        el.style.fontWeight = item.fontWeight; el.style.fontStyle = item.fontStyle;
+        el.style.color = item.color; el.style.background = item.bgColor;
+      }
+
+      function changePage(delta) {
+        if (!pdfDoc) return;
+        var next = currentPage + delta;
+        if (next >= 1 && next <= pdfDoc.numPages) { currentPage = next; renderPage(currentPage); }
+      }
+
+      function getMergedCanvas() {
+        var base = document.getElementById('pdfCanvas');
+        var out = document.createElement('canvas');
+        out.width = base.width; out.height = base.height;
+        var ctx = out.getContext('2d');
+        ctx.drawImage(base, 0, 0);
+        Object.values(editedItems[currentPage] || {}).forEach(function (item) {
+          ctx.font = item.fontStyle + ' ' + item.fontWeight + ' ' + item.fontSize + 'px ' + item.fontFamily;
+          var w = Math.max(item.w, ctx.measureText(item.text).width + 8);
+          ctx.fillStyle = item.bgColor || '#ffffff';
+          ctx.fillRect(item.x - 1, item.y - 1, w + 2, item.h + 2);
+          ctx.fillStyle = item.color || '#000000';
+          ctx.fillText(item.text, item.x, item.y + item.fontSize);
+        });
+        return out;
+      }
+
+      function exportPNG() { if (!pdfDoc) return; var a = document.createElement('a'); a.download = 'edited-page-' + currentPage + '.png'; a.href = getMergedCanvas().toDataURL('image/png'); a.click(); }
+      function exportPDF() { if (!pdfDoc) return; var c = getMergedCanvas(); var pdf = new window.jspdf.jsPDF({ orientation: c.width > c.height ? 'l' : 'p', unit: 'px', format: [c.width, c.height] }); pdf.addImage(c.toDataURL('image/png'), 'PNG', 0, 0, c.width, c.height); pdf.save('edited-document.pdf'); }
+      function exportSVG() { if (!pdfDoc) return; var c = getMergedCanvas(); var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + c.width + '" height="' + c.height + '"><image href="' + c.toDataURL('image/png') + '" width="' + c.width + '" height="' + c.height + '"/></svg>'; var a = document.createElement('a'); a.download = 'edited-page-' + currentPage + '.svg'; a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); a.click(); }
+
+      function convertText() {
+        var text = document.getElementById('inputText').value.replace(/<[^>]*>/g, '').replace(/
 /g, '
 ').replace(/[ 	]+/g, ' ').replace(/
 {3,}/g, '
 
 ').trim();
-      const mode = document.getElementById('caseMode').value;
-      if (mode === 'sentence') text = text.toLowerCase().replace(/(^\s*\w|[.!?]\s+\w)/g, c => c.toUpperCase());
-      else if (mode === 'title') text = text.toLowerCase().replace(/\w/g, c => c.toUpperCase());
-      else if (mode === 'upper') text = text.toUpperCase();
-      else if (mode === 'lower') text = text.toLowerCase();
-      document.getElementById('outputText').value = text;
-    }
-    function copyConvertedText() { const v = document.getElementById('outputText').value; if (v) { navigator.clipboard.writeText(v); alert('Copied as plain text.'); } }
+        var mode = document.getElementById('caseMode').value;
+        if (mode === 'sentence') text = text.toLowerCase().replace(/(^\s*\w|[.!?]\s+\w)/g, function (c) { return c.toUpperCase(); });
+        else if (mode === 'title') text = text.toLowerCase().replace(/\w/g, function (c) { return c.toUpperCase(); });
+        else if (mode === 'upper') text = text.toUpperCase();
+        else if (mode === 'lower') text = text.toLowerCase();
+        document.getElementById('outputText').value = text;
+      }
 
-    async function loadAdminNotifications() {
-      const { data } = await supabaseClient.from('admin_notifications').select('*').order('created_at', { ascending: false });
-      const unread = (data || []).filter(n => !n.is_read).length;
-      const badge = document.getElementById('notifCount');
-      badge.textContent = unread; badge.classList.toggle('hidden', unread === 0);
-      document.getElementById('notifList').innerHTML = (data || []).map(n => `
-        <div class="p-3 rounded-lg border flex items-center justify-between ${n.is_read ? 'bg-slate-50' : 'bg-amber-50 border-amber-200'}">
-          <div><b>${n.full_name || n.email}</b> (${n.email}) — ${n.message}</div>
-          ${!n.is_read ? `<button type="button" onclick="markNotifRead('${n.id}')" class="px-2.5 py-1 bg-slate-900 text-white rounded text-[11px]">Mark Read</button>` : ''}
-        </div>`).join('') || 'No notifications.';
-    }
-    async function markNotifRead(id) { await supabaseClient.from('admin_notifications').update({ is_read: true }).eq('id', id); loadAdminNotifications(); }
+      function copyConvertedText() {
+        var v = document.getElementById('outputText').value;
+        if (v) { navigator.clipboard.writeText(v); alert('Copied as plain text.'); }
+      }
 
-    async function loadAdminUsers() {
-      const { data } = await supabaseClient.from('profiles').select('*').order('created_at', { ascending: false });
-      document.getElementById('adminUsersTable').innerHTML = (data || []).map(u => `
-        <tr>
-          <td class="p-3 font-medium">${u.full_name || 'User'}<br><span class="text-slate-400">${u.email}</span></td>
-          <td class="p-3 uppercase font-semibold">${u.role}</td>
-          <td class="p-3">${u.role === 'admin' ? 'Approved' : `<button type="button" onclick="toggleApproval('${u.id}', ${!u.is_approved})" class="px-2.5 py-1 rounded text-[11px] font-semibold ${u.is_approved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${u.is_approved ? 'Approved' : 'Approve Now'}</button>`}</td>
-          <td class="p-3"><input type="checkbox" ${u.can_edit_pdf ? 'checked' : ''} onchange="updatePerm('${u.id}','can_edit_pdf',this.checked)" /></td>
-          <td class="p-3"><input type="checkbox" ${u.can_use_converter ? 'checked' : ''} onchange="updatePerm('${u.id}','can_use_converter',this.checked)" /></td>
-        </tr>`).join('');
-    }
-    async function toggleApproval(id, val) { await supabaseClient.from('profiles').update({ is_approved: val }).eq('id', id); loadAdminUsers(); }
-    async function updatePerm(id, field, val) { await supabaseClient.from('profiles').update({ [field]: val }).eq('id', id); }
+      async function loadAdminNotifications() {
+        var res = await supabaseClient.from('admin_notifications').select('*').order('created_at', { ascending: false });
+        var rows = res.data || [];
+        var unread = rows.filter(function (n) { return !n.is_read; }).length;
+        var badge = document.getElementById('notifCount');
+        badge.textContent = unread;
+        badge.classList.toggle('hidden', unread === 0);
+        var wrap = document.getElementById('notifList');
+        if (!rows.length) { wrap.innerHTML = 'No notifications.'; return; }
+        wrap.innerHTML = '';
+        rows.forEach(function (n) {
+          var div = document.createElement('div');
+          div.className = 'p-3 rounded-lg border flex items-center justify-between ' + (n.is_read ? 'bg-slate-50' : 'bg-amber-50 border-amber-200');
+          div.innerHTML = '<div><b>' + (n.full_name || n.email) + '</b> (' + n.email + ') — ' + n.message + '</div>';
+          if (!n.is_read) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'px-2.5 py-1 bg-slate-900 text-white rounded text-[11px]';
+            btn.textContent = 'Mark Read';
+            btn.addEventListener('click', async function () {
+              await supabaseClient.from('admin_notifications').update({ is_read: true }).eq('id', n.id);
+              loadAdminNotifications();
+            });
+            div.appendChild(btn);
+          }
+          wrap.appendChild(div);
+        });
+      }
+
+      async function loadAdminUsers() {
+        var res = await supabaseClient.from('profiles').select('*').order('created_at', { ascending: false });
+        var tbody = document.getElementById('adminUsersTable');
+        tbody.innerHTML = '';
+        (res.data || []).forEach(function (u) {
+          var tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td class="p-3 font-medium">' + (u.full_name || 'User') + '<br><span class="text-slate-400">' + u.email + '</span></td>' +
+            '<td class="p-3 uppercase font-semibold">' + u.role + '</td>' +
+            '<td class="p-3" data-col="app"></td>' +
+            '<td class="p-3" data-col="pdf"></td>' +
+            '<td class="p-3" data-col="conv"></td>';
+          var appTd = tr.querySelector('[data-col="app"]');
+          if (u.role === 'admin') {
+            appTd.textContent = 'Approved';
+          } else {
+            var appBtn = document.createElement('button');
+            appBtn.type = 'button';
+            appBtn.className = 'px-2.5 py-1 rounded text-[11px] font-semibold ' + (u.is_approved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
+            appBtn.textContent = u.is_approved ? 'Approved' : 'Approve Now';
+            appBtn.addEventListener('click', async function () {
+              await supabaseClient.from('profiles').update({ is_approved: !u.is_approved }).eq('id', u.id);
+              loadAdminUsers();
+            });
+            appTd.appendChild(appBtn);
+          }
+          var pdfCb = document.createElement('input');
+          pdfCb.type = 'checkbox'; pdfCb.checked = !!u.can_edit_pdf;
+          pdfCb.addEventListener('change', async function () {
+            await supabaseClient.from('profiles').update({ can_edit_pdf: pdfCb.checked }).eq('id', u.id);
+          });
+          tr.querySelector('[data-col="pdf"]').appendChild(pdfCb);
+
+          var convCb = document.createElement('input');
+          convCb.type = 'checkbox'; convCb.checked = !!u.can_use_converter;
+          convCb.addEventListener('change', async function () {
+            await supabaseClient.from('profiles').update({ can_use_converter: convCb.checked }).eq('id', u.id);
+          });
+          tr.querySelector('[data-col="conv"]').appendChild(convCb);
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById('alertsBtn').addEventListener('click', function () { switchPage('admin'); });
+      document.getElementById('installAppBtn').addEventListener('click', async function () {
+        if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
+      });
+      document.getElementById('settingsBtn').addEventListener('click', openSettings);
+      document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+      document.getElementById('saveSettingsBtn').addEventListener('click', saveSupabaseConfig);
+      document.getElementById('logoutBtn').addEventListener('click', logout);
+      document.getElementById('toggleRegisterLink').addEventListener('click', toggleAuthMode);
+      document.getElementById('authForm').addEventListener('submit', handleAuth);
+      document.getElementById('navPdf').addEventListener('click', function () { switchPage('pdf'); });
+      document.getElementById('navConverter').addEventListener('click', function () { switchPage('converter'); });
+      document.getElementById('navAdmin').addEventListener('click', function () { switchPage('admin'); });
+      document.getElementById('pdfFileInput').addEventListener('change', handlePdfUpload);
+      document.getElementById('freeTextBtn').addEventListener('click', toggleFreeTextMode);
+      document.getElementById('prevPageBtn').addEventListener('click', function () { changePage(-1); });
+      document.getElementById('nextPageBtn').addEventListener('click', function () { changePage(1); });
+      document.getElementById('exportPdfBtn').addEventListener('click', exportPDF);
+      document.getElementById('exportPngBtn').addEventListener('click', exportPNG);
+      document.getElementById('exportSvgBtn').addEventListener('click', exportSVG);
+      document.getElementById('pdfWrapper').addEventListener('click', handleCanvasClick);
+      document.getElementById('caseMode').addEventListener('change', convertText);
+      document.getElementById('inputText').addEventListener('input', convertText);
+      document.getElementById('copyTextBtn').addEventListener('click', copyConvertedText);
+
+      initSupabase();
+    })();
   </script>
 </body>
 </html>
